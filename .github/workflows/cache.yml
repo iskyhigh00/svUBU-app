@@ -1,0 +1,24 @@
+name: cache
+on:
+  schedule:
+    - cron: "17 6 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tocar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Leer la clave de la caché
+        id: c
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            android/app/skyserver.keystore
+            android/app/skyserver.pass
+          key: clave-firma-v1
+      - name: Avisar si no está
+        if: steps.c.outputs.cache-hit != 'true'
+        run: echo "::warning::La clave de firma no está en la caché; la próxima compilación creará una nueva."
