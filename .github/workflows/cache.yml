@@ -11,7 +11,7 @@ jobs:
   tocar:
     runs-on: ubuntu-latest
     steps:
-      - name: Leer la clave de la caché
+      - name: paso
         id: c
         uses: actions/cache/restore@v4
         with:
@@ -19,6 +19,6 @@ jobs:
             android/app/skyserver.keystore
             android/app/skyserver.pass
           key: clave-firma-v1
-      - name: Avisar si no está
+      - name: paso
         if: steps.c.outputs.cache-hit != 'true'
-        run: echo "::warning::La clave de firma no está en la caché; la próxima compilación creará una nueva."
+        run: echo "miss"

@@ -1,9 +1,6 @@
 name: build
 
 on:
-  push:
-    branches: [main]
-    paths: ["android/**", "app_version.json", ".github/workflows/build.yml"]
   workflow_dispatch:
 
 permissions:
