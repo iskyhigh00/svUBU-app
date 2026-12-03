@@ -2,8 +2,8 @@ name: build
 
 on:
   push:
-    branches: [main]            # solo main: antes cada cambio se compilaba dos veces (rama de trabajo y main) y se gastaban los minutos gratis
-    paths: ["android/**", "app_version.json", ".github/workflows/android.yml"]
+    branches: [main]
+    paths: ["android/**", "app_version.json", ".github/workflows/build.yml"]
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Restaurar la clave de firma
+      - name: paso 1
         id: clave
         uses: actions/cache@v4
         with:
@@ -32,14 +32,14 @@ jobs:
             android/app/skyserver.pass
           key: clave-firma-v1
 
-      - name: Crear la clave de firma (solo la primera vez)
+      - name: paso 2
         if: steps.clave.outputs.cache-hit != 'true'
         working-directory: android/app
         run: |
           openssl rand -hex 24 > skyserver.pass
           keytool -genkeypair -keystore skyserver.keystore -alias skyserver -keyalg RSA -keysize 2048 \
             -validity 36500 -storepass "$(cat skyserver.pass)" -keypass "$(cat skyserver.pass)" -dname "CN=skyserver, O=casa"
-      - name: Guardar la clave nueva en la caché
+      - name: paso 3
         if: steps.clave.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
@@ -48,7 +48,7 @@ jobs:
             android/app/skyserver.pass
           key: clave-firma-v1
 
-      - name: Cargar la clave de firma
+      - name: paso 4
         run: |
           echo "::add-mask::$(cat android/app/skyserver.pass)"
           echo "FIRMA_CLAVE=$(cat android/app/skyserver.pass)" >> "$GITHUB_ENV"
@@ -56,10 +56,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.10.2"
-      - name: Compilar el APK firmado
+      - name: paso 5
         working-directory: android
         run: gradle assembleRelease --no-daemon --stacktrace
-      - name: Guardar el APK como artefacto
+      - name: paso 6
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
@@ -67,7 +67,7 @@ jobs:
           path: android/app/build/outputs/apk/release/*.apk
           retention-days: 2
 
-      - name: Publicar el APK en una release
+      - name: paso 7
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -76,7 +76,7 @@ jobs:
           gh release view app-latest >/dev/null 2>&1 || gh release create app-latest --prerelease \
             --title "App Android (última compilación)" --notes "APK firmado, listo para instalar en el celular."
           gh release upload app-latest skyserver.apk --clobber
-      - name: Dejar el APK en la rama «app-apk»
+      - name: paso 8
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
