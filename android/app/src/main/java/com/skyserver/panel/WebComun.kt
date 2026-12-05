@@ -69,6 +69,7 @@ class PuenteApp(
     private val alAbrir: (String, String) -> Unit,
     private val alActualizar: () -> Unit = {},
     private val estadoActualizar: () -> String = { "" },
+    private val alCaducar: () -> Unit = {},
 ) {
     private val manejador = Handler(Looper.getMainLooper())
 
@@ -117,6 +118,12 @@ class PuenteApp(
     fun actualizarApp() {
         if (!permitido()) return
         manejador.post { alActualizar() }
+    }
+
+    @JavascriptInterface
+    fun sesionCaducada() {
+        if (!permitido()) return
+        manejador.post { alCaducar() }
     }
 
     @JavascriptInterface

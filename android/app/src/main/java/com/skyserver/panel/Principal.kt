@@ -62,7 +62,7 @@ fun Principal(vm: AppState) {
     val error by vm.error.collectAsState()
 
     val panel = remember {
-        PanelWeb(contexto, vm.base, selector, alActualizar = { vm.actualizarApp() }, estadoActualizar = { vm.actualizando.value.orEmpty() }) { url, titulo ->
+        PanelWeb(contexto, vm.base, selector, alActualizar = { vm.actualizarApp() }, estadoActualizar = { vm.actualizando.value.orEmpty() }, alCaducar = { vm.sesionCaducada() }) { url, titulo ->
             val destino = url.toHttpUrlOrNull()?.host
             val servidor = vm.hostDelServidor()
             val mismoDominio = servidor.any { it.isLetter() } && servidor.count { it == '.' } >= 2 && destino?.endsWith("." + servidor.substringAfter('.')) == true

@@ -248,6 +248,12 @@ class AppState(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun sesionCaducada() {
+        if (!sesion.value) return
+        aviso.value = "Tu sesión caducó. Vuelve a entrar."
+        sesion.value = false
+    }
+
     fun cambiarOrden(nuevo: String) {
         orden.value = nuevo
         viewModelScope.launch { refrescar(todo = true) }
@@ -372,8 +378,7 @@ class AppState(app: Application) : AndroidViewModel(app) {
             throw e
         } catch (e: ApiException) {
             if (e.codigo == 401) {
-                aviso.value = "Tu sesión caducó. Vuelve a entrar."
-                sesion.value = true.not()
+                sesionCaducada()
             } else error.value = e.message
         } catch (e: Exception) {
             error.value = "Sin conexión con el servidor"

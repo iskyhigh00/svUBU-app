@@ -42,6 +42,7 @@ class PanelWeb(
     selector: SelectorArchivos,
     alActualizar: () -> Unit,
     estadoActualizar: () -> String = { "" },
+    alCaducar: () -> Unit = {},
     alAbrir: (String, String) -> Unit,
 ) {
     var cargando by mutableStateOf(true)
@@ -50,7 +51,7 @@ class PanelWeb(
     private var pendiente: String? = null
 
     val webView: WebView = crearWebView(contexto, selector).also { wv ->
-        val puente = PuenteApp(contexto, base, alAbrir, alActualizar, estadoActualizar)
+        val puente = PuenteApp(contexto, base, alAbrir, alActualizar, estadoActualizar, alCaducar)
         wv.addJavascriptInterface(puente, "AndroidApp")
         wv.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
