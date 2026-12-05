@@ -19,6 +19,8 @@ class AppState(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("skyserver", Context.MODE_PRIVATE)
     private var api: Api? = null
     private var sondeo: Job? = null
+    private var sondeoRed: Job? = null
+    private var sondeoUso: Job? = null
     private var vuelta = 0
 
     val sesion = mutableStateOf(false)
@@ -49,6 +51,35 @@ class AppState(app: Application) : AndroidViewModel(app) {
 
     val admin = MutableStateFlow<AdminEstado?>(null)
     val adminPensando = MutableStateFlow(false)
+
+    val red = MutableStateFlow<RedInternet?>(null)
+    val antenaAbierta = MutableStateFlow<String?>(null)
+    val usoAntena = MutableStateFlow<UsoAntena?>(null)
+    val usoError = MutableStateFlow<String?>(null)
+
+    fun alternarAntena(id: String) {
+        sondeoUso?.cancel()
+        usoAntena.value = null
+        usoError.value = null
+        if (antenaAbierta.value == id) { antenaAbierta.value = null; return }
+        antenaAbierta.value = id
+        sondeoUso = viewModelScope.launch {
+            while (isActive && antenaAbierta.value == id) {
+                val a = api ?: break
+                if (enInicio) {
+                    try {
+                        val u = a.usoAntena(id)
+                        if (antenaAbierta.value == id) { usoAntena.value = u; usoError.value = null }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        usoError.value = e.message ?: "No se pudo leer"
+                    }
+                }
+                delay(4000)
+            }
+        }
+    }
 
     @Volatile
     var enInicio = true
@@ -202,6 +233,9 @@ class AppState(app: Application) : AndroidViewModel(app) {
         CookieManager.getInstance().removeAllCookies(null)
         api = null
         metricas.value = null
+        red.value = null
+        antenaAbierta.value = null
+        sondeoUso?.cancel()
         procesos.value = null
         servicios.value = emptyList()
         aviso.value = null
@@ -238,6 +272,16 @@ class AppState(app: Application) : AndroidViewModel(app) {
     fun iniciarSondeo() {
         if (sondeo?.isActive == true) return
         vuelta = 0
+        sondeoRed?.cancel()
+        sondeoRed = viewModelScope.launch {
+            while (isActive) {
+                val a = api
+                if (a != null && enInicio) {
+                    try { a.internet()?.let { red.value = it } } catch (e: CancellationException) { throw e } catch (e: Exception) {   }
+                }
+                delay(2000)
+            }
+        }
         sondeo = viewModelScope.launch {
             while (isActive) {
                 refrescar(todo = vuelta % 2 == 0)
@@ -294,6 +338,9 @@ class AppState(app: Application) : AndroidViewModel(app) {
 
     fun detenerSondeo() {
         sondeo?.cancel()
+        sondeoRed?.cancel()
+        sondeoUso?.cancel()
+        antenaAbierta.value = null
     }
 
     private suspend fun comprobarVersion(a: Api) {

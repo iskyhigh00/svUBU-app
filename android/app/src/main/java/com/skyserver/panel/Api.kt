@@ -104,6 +104,15 @@ class Api(val base: String) {
         json.decodeFromString<Metricas>(ejecutar(Request.Builder().url("$base/api/metrics").build()))
     }
 
+    suspend fun internet(): RedInternet? = withContext(Dispatchers.IO) {
+        json.decodeFromString<RespInternet>(ejecutar(Request.Builder().url("$base/api/red/internet").build())).red
+    }
+
+    suspend fun usoAntena(id: String): UsoAntena = withContext(Dispatchers.IO) {
+        val n = java.net.URLEncoder.encode(id, "UTF-8")
+        json.decodeFromString<UsoAntena>(ejecutar(Request.Builder().url("$base/api/red/uso?antena=$n").build()))
+    }
+
     suspend fun versionApp(): VersionApp = withContext(Dispatchers.IO) {
         json.decodeFromString<VersionApp>(ejecutar(Request.Builder().url("$base/api/app/version").build()))
     }

@@ -63,7 +63,16 @@ fun HomeScreen(
     val descargas by vm.descargas.collectAsState()
     val admin by vm.admin.collectAsState()
     val adminPensando by vm.adminPensando.collectAsState()
+    val red by vm.red.collectAsState()
+    val antenaAbierta by vm.antenaAbierta.collectAsState()
+    val usoAntena by vm.usoAntena.collectAsState()
+    val usoError by vm.usoError.collectAsState()
     HomeContenido(
+        red = red,
+        antenaAbierta = antenaAbierta,
+        usoAntena = usoAntena,
+        usoError = usoError,
+        alAlternarAntena = { vm.alternarAntena(it) },
         admin = admin,
         adminPensando = adminPensando,
         alPreguntarAdmin = { vm.adminPreguntar(it) },
@@ -121,6 +130,11 @@ fun HomeContenido(
     alLimpiarAdmin: () -> Unit = {},
     alVerAdminCompleto: () -> Unit = {},
     alDecidirAdmin: (String, String) -> Unit = { _, _ -> },
+    red: RedInternet? = null,
+    antenaAbierta: String? = null,
+    usoAntena: UsoAntena? = null,
+    usoError: String? = null,
+    alAlternarAntena: (String) -> Unit = {},
 ) {
     Column(
         Modifier
@@ -133,6 +147,7 @@ fun HomeContenido(
         Resumen(m)
         SeccionAdmin(admin, adminPensando, alPreguntarAdmin, alRevisarAdmin, alAbrirAdmin, alDecidirAdmin, alLimpiarAdmin, alVerAdminCompleto)
         Indicadores(m)
+        SeccionInternet(red ?: m?.red, antenaAbierta, usoAntena, usoError, alAlternarAntena)
         SeccionDiscos(m)
         if (descargas != null) SeccionDescargas(descargas, alVerDescargas, alAccionTorrent)
         SeccionServicios(servicios, alAbrirServicio, alControlar)
@@ -220,6 +235,58 @@ private fun Indicadores(m: Metricas?) {
                 if (red != null) "↑ ${fmtVel(red.sube.toDouble())}" else "",
                 (red?.baja ?: 0L) / 12_500_000.0, Nivel.OK, Modifier.weight(1f),
             )
+        }
+    }
+}
+
+@Composable
+private fun SeccionInternet(red: RedInternet?, abierta: String?, uso: UsoAntena?, usoError: String?, alAlternar: (String) -> Unit) {
+    val antenas = red?.interfaces.orEmpty()
+    if (red == null || antenas.isEmpty()) return
+    val tope = maxOf(1_048_576L, antenas.maxOf { it.baja }).toFloat()
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.Bottom) {
+            Text("Internet", color = Paleta.Texto, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text("↓ ${fmtVel(red.baja.toDouble())}  ↑ ${fmtVel(red.sube.toDouble())}", color = Paleta.Suave, fontSize = 12.sp)
+        }
+        antenas.forEach { a ->
+            val abiertaEsta = abierta == a.id
+            Tarjeta(Modifier.fillMaxWidth().clickable { alAlternar(a.id) }, relleno = 14.dp) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(a.nombre, color = Paleta.Texto, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                            Text(if (a.ssid != null) "«${a.ssid}»" + (if (a.banda != null) " · ${a.banda}" else "") else "sin red", color = Paleta.Suave, fontSize = 12.sp)
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("↓ ${fmtVel(a.baja.toDouble())}", color = Paleta.Texto, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            Text("↑ ${fmtVel(a.sube.toDouble())}", color = Paleta.Suave, fontSize = 12.sp)
+                        }
+                    }
+                    LinearProgressIndicator(
+                        progress = { (a.baja / tope).coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)),
+                        color = Paleta.Celeste, trackColor = Paleta.Celeste.copy(alpha = 0.18f),
+                    )
+                    if (abiertaEsta) {
+                        val propio = uso != null && uso.antena == a.id
+                        when {
+                            usoError != null && !propio -> Text(usoError, color = Paleta.Aviso, fontSize = 12.sp)
+                            !propio -> Text("Mirando qué programas la usan… (unos 2 s)", color = Paleta.Suave, fontSize = 12.sp)
+                            uso!!.procesos.isEmpty() -> Text("Ningún programa con conexiones TCP activas por esta antena ahora. ${uso.nota}", color = Paleta.Suave, fontSize = 12.sp)
+                            else -> {
+                                uso.procesos.forEach { p ->
+                                    Row(Modifier.fillMaxWidth()) {
+                                        Text(p.proceso + if (p.pids > 1) " ×${p.pids}" else "", color = Paleta.Suave, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        Text("↓ ${fmtVel(p.baja.toDouble())}  ↑ ${fmtVel(p.sube.toDouble())}", color = Paleta.Texto, fontSize = 13.sp)
+                                    }
+                                }
+                                Text(uso.nota, color = Paleta.Suave, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

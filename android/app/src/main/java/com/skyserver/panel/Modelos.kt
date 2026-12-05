@@ -74,7 +74,26 @@ data class Metricas(
 )
 
 @Serializable
-data class RedInternet(val baja: Long = 0, val sube: Long = 0)
+data class RedInternet(val baja: Long = 0, val sube: Long = 0, val interfaces: List<AntenaRed> = emptyList())
+
+@Serializable
+data class AntenaRed(
+    val id: String = "",
+    val nombre: String = "",
+    val ssid: String? = null,
+    val banda: String? = null,
+    val baja: Long = 0,
+    val sube: Long = 0,
+)
+
+@Serializable
+data class RespInternet(val red: RedInternet? = null)
+
+@Serializable
+data class ProcesoRed(val proceso: String = "", val pids: Int = 1, val baja: Long = 0, val sube: Long = 0)
+
+@Serializable
+data class UsoAntena(val antena: String = "", val procesos: List<ProcesoRed> = emptyList(), val nota: String = "")
 
 @Serializable
 data class Proceso(
