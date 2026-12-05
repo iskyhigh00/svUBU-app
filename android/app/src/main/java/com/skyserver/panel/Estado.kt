@@ -197,17 +197,20 @@ class AppState(app: Application) : AndroidViewModel(app) {
 
     fun cerrarSesion() {
         val a = api
+        val cookie = a?.cookieActual()
+
+        CookieManager.getInstance().removeAllCookies(null)
+        api = null
+        metricas.value = null
+        procesos.value = null
+        servicios.value = emptyList()
+        aviso.value = null
+        claveParaHuella.value = null
+        sesion.value = false
+
         viewModelScope.launch {
-            AvisosFondo.desactivar(getApplication())
-            a?.logout()
-            CookieManager.getInstance().removeAllCookies(null)
-            api = null
-            metricas.value = null
-            procesos.value = null
-            servicios.value = emptyList()
-            aviso.value = null
-            claveParaHuella.value = null
-            sesion.value = false
+            try { AvisosFondo.desactivar(getApplication()) } catch (e: CancellationException) { throw e } catch (e: Exception) { }
+            a?.logout(cookie)
         }
     }
 

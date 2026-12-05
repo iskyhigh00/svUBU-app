@@ -106,6 +106,8 @@ fun LoginContenido(
     var hallados by remember { mutableStateOf(hallazgosIniciales) }
     var pendiente by remember { mutableStateOf<String?>(null) }
     var huellaPedida by remember { mutableStateOf(false) }
+    var usarClave by remember { mutableStateOf(false) }
+    val mostrarClave = alHuella == null || usarClave
     val scope = rememberCoroutineScope()
     val foco = LocalFocusManager.current
 
@@ -272,26 +274,29 @@ fun LoginContenido(
                         }
                     }
                 }
-                Spacer(Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = clave,
-                    onValueChange = { clave = it; error = null },
-                    label = { Text("Contraseña") },
-                    singleLine = true,
-                    visualTransformation = if (verClave) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        Text(
-                            if (verClave) "Ocultar" else "Ver",
-                            color = Paleta.Celeste, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = if (verClave) "Ocultar la contraseña" else "Mostrar la contraseña") { verClave = !verClave }.heightIn(min = 48.dp).padding(horizontal = 12.dp).wrapContentHeight(),
-                        )
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    colors = colores,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { entrar() }),
-                    modifier = Modifier.fillMaxWidth(),
-                )
+
+                if (mostrarClave) {
+                    Spacer(Modifier.height(6.dp))
+                    OutlinedTextField(
+                        value = clave,
+                        onValueChange = { clave = it; error = null },
+                        label = { Text("Contraseña") },
+                        singleLine = true,
+                        visualTransformation = if (verClave) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = {
+                            Text(
+                                if (verClave) "Ocultar" else "Ver",
+                                color = Paleta.Celeste, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = if (verClave) "Ocultar la contraseña" else "Mostrar la contraseña") { verClave = !verClave }.heightIn(min = 48.dp).padding(horizontal = 12.dp).wrapContentHeight(),
+                            )
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = colores,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { entrar() }),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 error?.let {
                     Spacer(Modifier.height(12.dp))
                     Text(it, color = Paleta.Alto, fontSize = 13.sp, textAlign = TextAlign.Center)
@@ -301,7 +306,13 @@ fun LoginContenido(
                     BotonPrimario(if (entrando) "Entrando…" else "Entrar con la huella", habilitado = !entrando && direccion.isNotBlank()) { usarHuella() }
                     Spacer(Modifier.height(10.dp))
                 }
-                BotonPrimario(if (entrando) "Entrando…" else "Entrar", habilitado = !entrando && clave.isNotEmpty() && direccion.isNotBlank()) { entrar() }
+                if (mostrarClave) BotonPrimario(if (entrando) "Entrando…" else "Entrar", habilitado = !entrando && clave.isNotEmpty() && direccion.isNotBlank()) { entrar() }
+                if (alHuella != null && !entrando) {
+                    Box(
+                        Modifier.clip(RoundedCornerShape(99.dp)).clickable { usarClave = !usarClave }.heightIn(min = 48.dp).padding(horizontal = 12.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Text(if (usarClave) "Ocultar la contraseña" else "Usar la contraseña", color = Paleta.Celeste, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+                }
                 if (alHuella != null && !entrando) {
                     Box(
                         Modifier.clip(RoundedCornerShape(99.dp)).clickable { alOlvidarHuella() }.heightIn(min = 48.dp).padding(horizontal = 12.dp),

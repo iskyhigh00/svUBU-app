@@ -57,9 +57,14 @@ class Api(val base: String) {
         Unit
     }
 
-    suspend fun logout() = withContext(Dispatchers.IO) {
+    fun cookieActual(): String? = CookieManager.getInstance().getCookie(base)
+
+    suspend fun logout(cookie: String? = null) = withContext(Dispatchers.IO) {
         try {
-            ejecutar(Request.Builder().url("$base/api/logout").post("{}".toRequestBody(jsonTipo)).build())
+            val sinJar = cliente.newBuilder().cookieJar(CookieJar.NO_COOKIES).build()
+            val b = Request.Builder().url("$base/api/logout").post("{}".toRequestBody(jsonTipo))
+            if (!cookie.isNullOrBlank()) b.header("Cookie", cookie)
+            ejecutar(b.build(), sinJar)
         } catch (e: Exception) {   }
         Unit
     }
