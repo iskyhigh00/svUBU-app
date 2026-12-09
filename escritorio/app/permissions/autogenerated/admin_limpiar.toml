@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-admin-limpiar"
+description = "Enables the admin_limpiar command without any pre-configured scope."
+commands.allow = ["admin_limpiar"]
+
+[[permission]]
+identifier = "deny-admin-limpiar"
+description = "Denies the admin_limpiar command without any pre-configured scope."
+commands.deny = ["admin_limpiar"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-servicio-recargar"
+description = "Enables the servicio_recargar command without any pre-configured scope."
+commands.allow = ["servicio_recargar"]
+
+[[permission]]
+identifier = "deny-servicio-recargar"
+description = "Denies the servicio_recargar command without any pre-configured scope."
+commands.deny = ["servicio_recargar"]

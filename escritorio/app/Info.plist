@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- Enlaces magnet: al tocarlos en el navegador, se abren aquí y se agregan a qBittorrent. -->
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key>
+      <string>Enlace magnet</string>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>magnet</string>
+      </array>
+    </dict>
+  </array>
+  <!-- El servidor está en la red de la casa y habla http (no https): sin esto macOS lo bloquea. -->
+  <key>NSAppTransportSecurity</key>
+  <dict>
+    <key>NSAllowsArbitraryLoads</key>
+    <true/>
+    <key>NSAllowsLocalNetworking</key>
+    <true/>
+  </dict>
+  <!-- macOS pregunta una vez si la app puede usar la red local (para encontrar y hablar con el servidor). -->
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>skyserver necesita la red local para encontrar tu servidor y hablar con él.</string>
+  <key>NSBonjourServices</key>
+  <array>
+    <string>_http._tcp</string>
+  </array>
+  <key>NSFaceIDUsageDescription</key>
+  <string>Entrar con Touch ID.</string>
+</dict>
+</plist>

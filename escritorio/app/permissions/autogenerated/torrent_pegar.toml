@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-torrent-pegar"
+description = "Enables the torrent_pegar command without any pre-configured scope."
+commands.allow = ["torrent_pegar"]
+
+[[permission]]
+identifier = "deny-torrent-pegar"
+description = "Denies the torrent_pegar command without any pre-configured scope."
+commands.deny = ["torrent_pegar"]

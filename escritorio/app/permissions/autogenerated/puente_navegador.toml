@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-puente-navegador"
+description = "Enables the puente_navegador command without any pre-configured scope."
+commands.allow = ["puente_navegador"]
+
+[[permission]]
+identifier = "deny-puente-navegador"
+description = "Denies the puente_navegador command without any pre-configured scope."
+commands.deny = ["puente_navegador"]

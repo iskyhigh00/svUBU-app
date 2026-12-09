@@ -1,0 +1,7 @@
+{
+ "torrents": [],
+ "bajada": 0,
+ "subida": 0,
+ "error": "No se pudo hablar con qBittorrent (¿está iniciado?).",
+ "en_proceso": []
+}

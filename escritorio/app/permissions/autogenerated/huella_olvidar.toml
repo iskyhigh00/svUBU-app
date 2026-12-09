@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-huella-olvidar"
+description = "Enables the huella_olvidar command without any pre-configured scope."
+commands.allow = ["huella_olvidar"]
+
+[[permission]]
+identifier = "deny-huella-olvidar"
+description = "Denies the huella_olvidar command without any pre-configured scope."
+commands.deny = ["huella_olvidar"]

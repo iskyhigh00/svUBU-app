@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-admin-leidos"
+description = "Enables the admin_leidos command without any pre-configured scope."
+commands.allow = ["admin_leidos"]
+
+[[permission]]
+identifier = "deny-admin-leidos"
+description = "Denies the admin_leidos command without any pre-configured scope."
+commands.deny = ["admin_leidos"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-huella-entrar"
+description = "Enables the huella_entrar command without any pre-configured scope."
+commands.allow = ["huella_entrar"]
+
+[[permission]]
+identifier = "deny-huella-entrar"
+description = "Denies the huella_entrar command without any pre-configured scope."
+commands.deny = ["huella_entrar"]

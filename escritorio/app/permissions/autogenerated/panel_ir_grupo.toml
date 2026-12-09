@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-panel-ir-grupo"
+description = "Enables the panel_ir_grupo command without any pre-configured scope."
+commands.allow = ["panel_ir_grupo"]
+
+[[permission]]
+identifier = "deny-panel-ir-grupo"
+description = "Denies the panel_ir_grupo command without any pre-configured scope."
+commands.deny = ["panel_ir_grupo"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-abrir-servicio"
+description = "Enables the abrir_servicio command without any pre-configured scope."
+commands.allow = ["abrir_servicio"]
+
+[[permission]]
+identifier = "deny-abrir-servicio"
+description = "Denies the abrir_servicio command without any pre-configured scope."
+commands.deny = ["abrir_servicio"]

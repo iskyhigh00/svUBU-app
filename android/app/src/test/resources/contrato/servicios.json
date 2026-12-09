@@ -1,0 +1,56 @@
+{
+ "servicios": [
+  {
+   "id": "jellyfin",
+   "nombre": "Jellyfin",
+   "descripcion": "Películas y series",
+   "puerto": 8096,
+   "icono": "film",
+   "web": true,
+   "tab": "jellyfin",
+   "subdominio": "jellyfin",
+   "activo": false
+  },
+  {
+   "id": "kodi",
+   "nombre": "Kodi (TV)",
+   "descripcion": "Películas en el televisor",
+   "icono": "play",
+   "web": false,
+   "tab": "kodi",
+   "unidad": "kodi",
+   "activo": false
+  },
+  {
+   "id": "qbittorrent",
+   "nombre": "qBittorrent",
+   "descripcion": "Gestor de descargas",
+   "puerto": 8080,
+   "icono": "download",
+   "web": false,
+   "tab": "qbittorrent",
+   "activo": false
+  },
+  {
+   "id": "audiolibros",
+   "nombre": "Audiobookshelf",
+   "descripcion": "Audiolibros",
+   "puerto": 13378,
+   "icono": "book",
+   "web": true,
+   "tab": "audiolibros",
+   "subdominio": "libros",
+   "activo": false
+  },
+  {
+   "id": "ollama",
+   "nombre": "Ollama",
+   "descripcion": "Motor de IA",
+   "puerto": 11434,
+   "icono": "cpu",
+   "web": false,
+   "tab": "ollama",
+   "activo": false
+  }
+ ]
+}

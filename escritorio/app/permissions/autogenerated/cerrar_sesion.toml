@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-cerrar-sesion"
+description = "Enables the cerrar_sesion command without any pre-configured scope."
+commands.allow = ["cerrar_sesion"]
+
+[[permission]]
+identifier = "deny-cerrar-sesion"
+description = "Denies the cerrar_sesion command without any pre-configured scope."
+commands.deny = ["cerrar_sesion"]

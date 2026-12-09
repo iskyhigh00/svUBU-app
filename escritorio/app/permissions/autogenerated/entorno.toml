@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-entorno"
+description = "Enables the entorno command without any pre-configured scope."
+commands.allow = ["entorno"]
+
+[[permission]]
+identifier = "deny-entorno"
+description = "Denies the entorno command without any pre-configured scope."
+commands.deny = ["entorno"]

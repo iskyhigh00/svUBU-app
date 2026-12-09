@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mostrar-panel"
+description = "Enables the mostrar_panel command without any pre-configured scope."
+commands.allow = ["mostrar_panel"]
+
+[[permission]]
+identifier = "deny-mostrar-panel"
+description = "Denies the mostrar_panel command without any pre-configured scope."
+commands.deny = ["mostrar_panel"]

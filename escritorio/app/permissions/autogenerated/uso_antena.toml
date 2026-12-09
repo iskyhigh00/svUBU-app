@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-uso-antena"
+description = "Enables the uso_antena command without any pre-configured scope."
+commands.allow = ["uso_antena"]
+
+[[permission]]
+identifier = "deny-uso-antena"
+description = "Denies the uso_antena command without any pre-configured scope."
+commands.deny = ["uso_antena"]

@@ -1,0 +1,93 @@
+{
+ "hostname": "vm",
+ "ips": [
+  "192.0.2.2"
+ ],
+ "temp": null,
+ "cpu": {
+  "percent": 0.0,
+  "load": 0.05,
+  "cores": 4
+ },
+ "ram": {
+  "total": 16868675584,
+  "used": 637165568,
+  "percent": 3.8
+ },
+ "uptime": 2316,
+ "disk": {
+  "path": "/",
+  "total": 270553174016,
+  "used": 10800545792,
+  "percent": 4.0
+ },
+ "movies": null,
+ "discos": [
+  {
+   "nombre": "vda",
+   "rol": "Disco del sistema",
+   "modelo": "",
+   "tipo": "HDD",
+   "activo": 0.0,
+   "lee": 0,
+   "escribe": 0,
+   "espacio": {
+    "path": "/",
+    "total": 270553174016,
+    "used": 10800545792,
+    "percent": 4.0
+   }
+  },
+  {
+   "nombre": "vdb",
+   "rol": "vdb",
+   "modelo": "",
+   "tipo": "HDD",
+   "activo": 0.0,
+   "lee": 0,
+   "escribe": 0,
+   "espacio": null
+  },
+  {
+   "nombre": "vdc",
+   "rol": "vdc",
+   "modelo": "",
+   "tipo": "HDD",
+   "activo": 0.0,
+   "lee": 0,
+   "escribe": 0,
+   "espacio": null
+  },
+  {
+   "nombre": "vdd",
+   "rol": "vdd",
+   "modelo": "",
+   "tipo": "HDD",
+   "activo": 0.0,
+   "lee": 0,
+   "escribe": 0,
+   "espacio": null
+  },
+  {
+   "nombre": "vde",
+   "rol": "vde",
+   "modelo": "",
+   "tipo": "HDD",
+   "activo": 0.0,
+   "lee": 0,
+   "escribe": 0,
+   "espacio": null
+  },
+  {
+   "nombre": "vdf",
+   "rol": "vdf",
+   "modelo": "",
+   "tipo": "HDD",
+   "activo": 0.0,
+   "lee": 0,
+   "escribe": 0,
+   "espacio": null
+  }
+ ],
+ "series": null
+}

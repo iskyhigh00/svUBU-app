@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-puente-notificar"
+description = "Enables the puente_notificar command without any pre-configured scope."
+commands.allow = ["puente_notificar"]
+
+[[permission]]
+identifier = "deny-puente-notificar"
+description = "Denies the puente_notificar command without any pre-configured scope."
+commands.deny = ["puente_notificar"]

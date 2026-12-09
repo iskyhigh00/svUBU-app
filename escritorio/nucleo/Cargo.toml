@@ -1,0 +1,25 @@
+[package]
+name = "svubu-nucleo"
+description = "Núcleo de las apps de escritorio de svUBU: cliente del panel, modelos, búsqueda del servidor y avisos (sin interfaz)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+url = "2"
+tokio = { version = "1", features = ["rt", "macros", "sync", "time", "fs", "io-util"] }
+futures-util = "0.3"
+reqwest = { version = "0.12", default-features = false, features = ["json", "cookies", "stream", "rustls-tls"] }
+if-addrs = "0.13"
+percent-encoding = "2"
+regex = "1"
+
+[dev-dependencies]
+wiremock = "0.6"
+url = "2"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
+tempfile = "3"

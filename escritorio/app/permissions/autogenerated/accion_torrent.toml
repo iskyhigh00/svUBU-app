@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-accion-torrent"
+description = "Enables the accion_torrent command without any pre-configured scope."
+commands.allow = ["accion_torrent"]
+
+[[permission]]
+identifier = "deny-accion-torrent"
+description = "Denies the accion_torrent command without any pre-configured scope."
+commands.deny = ["accion_torrent"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-servicio-navegador"
+description = "Enables the servicio_navegador command without any pre-configured scope."
+commands.allow = ["servicio_navegador"]
+
+[[permission]]
+identifier = "deny-servicio-navegador"
+description = "Denies the servicio_navegador command without any pre-configured scope."
+commands.deny = ["servicio_navegador"]

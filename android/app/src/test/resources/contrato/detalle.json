@@ -1,0 +1,12 @@
+{
+ "nombre": "Panel svUBU",
+ "procesos": [],
+ "activo": [
+  "Sin conversiones en curso."
+ ],
+ "puede": [
+  "Revisar descargas terminadas (cada 30 s)",
+  "Revisar videos nuevos para convertir a MKV y buscar sus subtítulos (cada minuto)",
+  "Responder a esta pantalla y a la app"
+ ]
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-iniciar-sesion"
+description = "Enables the iniciar_sesion command without any pre-configured scope."
+commands.allow = ["iniciar_sesion"]
+
+[[permission]]
+identifier = "deny-iniciar-sesion"
+description = "Denies the iniciar_sesion command without any pre-configured scope."
+commands.deny = ["iniciar_sesion"]

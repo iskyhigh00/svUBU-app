@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-admin-revisar"
+description = "Enables the admin_revisar command without any pre-configured scope."
+commands.allow = ["admin_revisar"]
+
+[[permission]]
+identifier = "deny-admin-revisar"
+description = "Denies the admin_revisar command without any pre-configured scope."
+commands.deny = ["admin_revisar"]

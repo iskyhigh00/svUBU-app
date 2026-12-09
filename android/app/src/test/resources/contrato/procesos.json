@@ -1,0 +1,13 @@
+{
+ "total": 10,
+ "grupos": 1,
+ "items": [
+  {
+   "nombre": "Sistema",
+   "n": 10,
+   "cpu": 0.0,
+   "ram": 571916288,
+   "ram_pct": 3.4
+  }
+ ]
+}

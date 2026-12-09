@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-huella-estado"
+description = "Enables the huella_estado command without any pre-configured scope."
+commands.allow = ["huella_estado"]
+
+[[permission]]
+identifier = "deny-huella-estado"
+description = "Denies the huella_estado command without any pre-configured scope."
+commands.deny = ["huella_estado"]

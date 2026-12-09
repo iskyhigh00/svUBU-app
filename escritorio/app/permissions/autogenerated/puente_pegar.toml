@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-puente-pegar"
+description = "Enables the puente_pegar command without any pre-configured scope."
+commands.allow = ["puente_pegar"]
+
+[[permission]]
+identifier = "deny-puente-pegar"
+description = "Denies the puente_pegar command without any pre-configured scope."
+commands.deny = ["puente_pegar"]

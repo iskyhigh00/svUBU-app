@@ -1,0 +1,45 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "local",
+  "description": "La interfaz propia de la app (pantalla de acceso, Inicio y barras). Solo páginas locales.",
+  "windows": [
+    "main"
+  ],
+  "webviews": [
+    "ui"
+  ],
+  "permissions": [
+    "core:event:default",
+    "allow-entorno",
+    "allow-buscar-servidor",
+    "allow-preferencias",
+    "allow-iniciar-sesion",
+    "allow-cerrar-sesion",
+    "allow-refrescar",
+    "allow-red-internet",
+    "allow-uso-antena",
+    "allow-accion-torrent",
+    "allow-admin-preguntar",
+    "allow-admin-revisar",
+    "allow-admin-decidir",
+    "allow-admin-limpiar",
+    "allow-admin-leidos",
+    "allow-colocar",
+    "allow-mostrar-panel",
+    "allow-panel-ir-grupo",
+    "allow-panel-ir-tab",
+    "allow-panel-atras",
+    "allow-panel-recargar",
+    "allow-abrir-servicio",
+    "allow-cerrar-servicio",
+    "allow-servicio-recargar",
+    "allow-servicio-navegador",
+    "allow-huella-estado",
+    "allow-huella-activar",
+    "allow-huella-entrar",
+    "allow-huella-olvidar",
+    "allow-torrent-pegar",
+    "allow-info-app",
+    "allow-metricas-ahora"
+  ]
+}
