@@ -6,7 +6,7 @@ on:
     paths: ["escritorio/**", ".github/workflows/escritorio.yml"]
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: escritorio-${{ github.ref }}
@@ -48,6 +48,13 @@ jobs:
         with:
           name: skyserver-mac-dmg
           path: escritorio/target/release/bundle/dmg/*.dmg
+      - name: Publicar el instalador
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp escritorio/target/release/bundle/dmg/*.dmg skyserver.dmg
+          gh release delete escritorio-mac --cleanup-tag --yes || true
+          gh release create escritorio-mac skyserver.dmg --prerelease --title "skyserver para Mac" --notes "Instalador de la app de escritorio (compilado automáticamente)."
 
   nucleo-windows:
     runs-on: windows-latest
@@ -79,3 +86,12 @@ jobs:
         with:
           name: skyserver-windows-setup
           path: escritorio/target/release/bundle/nsis/*.exe
+      # Enlace de descarga fijo, sin iniciar sesión en GitHub (el repositorio es público).
+      - name: Publicar el instalador
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp escritorio/target/release/bundle/nsis/*.exe skyserver-setup.exe
+          gh release delete escritorio-windows --cleanup-tag --yes || true
+          gh release create escritorio-windows skyserver-setup.exe --prerelease --title "skyserver para Windows" --notes "Instalador de la app de escritorio (compilado automáticamente)."
