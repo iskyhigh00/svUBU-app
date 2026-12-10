@@ -36,6 +36,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: escritorio
@@ -43,16 +45,16 @@ jobs:
         run: cargo install tauri-cli --version "^2" --locked
       - name: Compilar el .dmg
         working-directory: escritorio/app
-        run: cargo tauri build --bundles dmg
+        run: cargo tauri build --target universal-apple-darwin --bundles dmg
       - uses: actions/upload-artifact@v4
         with:
           name: skyserver-mac-dmg
-          path: escritorio/target/release/bundle/dmg/*.dmg
+          path: escritorio/target/universal-apple-darwin/release/bundle/dmg/*.dmg
       - name: Publicar el instalador
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp escritorio/target/release/bundle/dmg/*.dmg skyserver.dmg
+          cp escritorio/target/universal-apple-darwin/release/bundle/dmg/*.dmg skyserver.dmg
           gh release delete escritorio-mac --cleanup-tag --yes || true
           gh release create escritorio-mac skyserver.dmg --prerelease --title "skyserver para Mac" --notes "Instalador de la app de escritorio (compilado automáticamente)."
 
