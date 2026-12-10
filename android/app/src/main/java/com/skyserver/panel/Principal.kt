@@ -39,6 +39,7 @@ private val SECCIONES: List<Pair<String, ImageVector>>
         "Sistema" to Iconos.Sistema,
         "Medios" to Iconos.Medios,
         "IA" to Iconos.IA,
+        "Trades" to Iconos.Trades,
         "Ajustes" to Iconos.Ajustes,
     )
 
@@ -47,7 +48,7 @@ private val GRUPO_DE_TAB = mapOf(
     "sistema" to "Sistema", "usb" to "Sistema", "discos" to "Sistema", "almacenamiento" to "Sistema", "servicios" to "Sistema",
     "jellyfin" to "Sistema", "kodi" to "Sistema", "audiolibros" to "Sistema", "navidrome" to "Sistema", "ollama" to "Sistema",
     "qbittorrent" to "Medios", "modelos" to "IA", "chat" to "IA", "admin" to "IA",
-    "openwebui" to "Ajustes", "libre" to "Ajustes", "wifi" to "Ajustes",
+    "openwebui" to "Ajustes", "libre" to "Ajustes", "wifi" to "Ajustes", "red" to "Ajustes",
 )
 
 @Composable
@@ -135,6 +136,10 @@ fun Principal(vm: AppState) {
                     alControlar = { s ->
                         seccion = GRUPO_DE_TAB[s.tab] ?: "Sistema"
                         panel.irATab(s.tab)
+                    },
+                    alIrA = { id ->
+                        seccion = GRUPO_DE_TAB[id] ?: "Sistema"
+                        panel.irATab(id)
                     },
                     alVerDescargas = {
                         seccion = "Medios"

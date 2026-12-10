@@ -41,6 +41,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Locale
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @Composable
@@ -50,6 +51,7 @@ fun HomeScreen(
     alVerAdminCompleto: () -> Unit = {},
     alControlar: (ServicioEstado) -> Unit,
     alVerDescargas: () -> Unit = {},
+    alIrA: (String) -> Unit = {},
 ) {
     val m by vm.metricas.collectAsState()
     val servicios by vm.servicios.collectAsState()
@@ -80,6 +82,7 @@ fun HomeScreen(
         alAbrirAdmin = { vm.adminLeidos() },
         alLimpiarAdmin = { vm.adminLimpiar() },
         alVerAdminCompleto = alVerAdminCompleto,
+        alIrA = alIrA,
         alDecidirAdmin = { id, que -> vm.adminDecidir(id, que) },
         descargas = descargas,
         alVerDescargas = alVerDescargas,
@@ -135,20 +138,28 @@ fun HomeContenido(
     usoAntena: UsoAntena? = null,
     usoError: String? = null,
     alAlternarAntena: (String) -> Unit = {},
+    alIrA: (String) -> Unit = {},
 ) {
+    val desplazamiento = rememberScrollState()
+    val alcance = androidx.compose.runtime.rememberCoroutineScope()
+
+    val aProgramas: (String) -> Unit = { clave ->
+        alCambiarOrden(clave)
+        alcance.launch { desplazamiento.animateScrollTo(desplazamiento.maxValue) }
+    }
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(desplazamiento)
             .padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         if (versionNueva != null) AvisoVersion(versionNueva, actualizando, alActualizar)
-        Resumen(m)
+        Resumen(m, alIrA)
         SeccionAdmin(admin, adminPensando, alPreguntarAdmin, alRevisarAdmin, alAbrirAdmin, alDecidirAdmin, alLimpiarAdmin, alVerAdminCompleto)
-        Indicadores(m)
+        Indicadores(m, aProgramas, { alIrA("red") })
         SeccionInternet(red ?: m?.red, antenaAbierta, usoAntena, usoError, alAlternarAntena)
-        SeccionDiscos(m)
+        SeccionDiscos(m) { alIrA("almacenamiento") }
         if (descargas != null) SeccionDescargas(descargas, alVerDescargas, alAccionTorrent)
         SeccionServicios(servicios, alAbrirServicio, alControlar)
         TarjetaProcesos(procesos, orden, abiertos, alCambiarOrden, alAlternarProcesos, procSeleccionado, procDetalle, alElegirProceso)
@@ -188,20 +199,20 @@ private fun AvisoVersion(url: String, actualizando: String?, alActualizar: () ->
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun Resumen(m: Metricas?) {
+private fun Resumen(m: Metricas?, alIrA: (String) -> Unit) {
 
     androidx.compose.foundation.layout.FlowRow(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Chip(Iconos.Globo, m?.ips?.let { textoIps(it) } ?: "…")
-        Chip(Iconos.Reloj, "Encendido " + (m?.uptime?.let { fmtUptimeCorto(it) } ?: "…"))
+        Chip(Iconos.Globo, m?.ips?.let { textoIps(it) } ?: "…", Modifier.clip(RoundedCornerShape(99.dp)).clickable { alIrA("red") })
+        Chip(Iconos.Reloj, "Encendido " + (m?.uptime?.let { fmtUptimeCorto(it) } ?: "…"), Modifier.clip(RoundedCornerShape(99.dp)).clickable { alIrA("servidor") })
     }
 }
 
 @Composable
-private fun Indicadores(m: Metricas?) {
+private fun Indicadores(m: Metricas?, alProgramas: (String) -> Unit, alRed: () -> Unit) {
     val t = m?.temp
     val c = m?.cpu
     val r = m?.ram
@@ -211,13 +222,13 @@ private fun Indicadores(m: Metricas?) {
                 "TEMPERATURA", Iconos.Termometro,
                 if (t != null) "${t.roundToInt()} °C" else "n/d",
                 if (t != null) (if (t >= 80) "Muy caliente" else if (t >= 65) "Caliente" else "Normal") else "",
-                (t ?: 0.0) / 90.0, if (t != null) nivelDe(t, 65.0, 80.0) else Nivel.OK, Modifier.weight(1f),
+                (t ?: 0.0) / 90.0, if (t != null) nivelDe(t, 65.0, 80.0) else Nivel.OK, Modifier.weight(1f), alTocar = { alProgramas("cpu") },
             )
             Indicador(
                 "PROCESADOR", Iconos.Procesador,
                 if (c != null) "${c.percent.roundToInt()} %" else "n/d",
                 if (c != null) (if (c.percent >= 85) "Muy ocupado" else if (c.percent >= 40) "Ocupado" else "Tranquilo") else "",
-                (c?.percent ?: 0.0) / 100.0, if (c != null) nivelDe(c.percent) else Nivel.OK, Modifier.weight(1f),
+                (c?.percent ?: 0.0) / 100.0, if (c != null) nivelDe(c.percent) else Nivel.OK, Modifier.weight(1f), alTocar = { alProgramas("cpu") },
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -225,7 +236,7 @@ private fun Indicadores(m: Metricas?) {
                 "MEMORIA", Iconos.Memoria,
                 if (r != null) "${r.percent.roundToInt()} %" else "n/d",
                 if (r != null) "${fmtMem(r.used).removeSuffix(" GB")} / ${fmtMem(r.total)}" else "",
-                (r?.percent ?: 0.0) / 100.0, if (r != null) nivelDe(r.percent, 70.0, 90.0) else Nivel.OK, Modifier.weight(1f),
+                (r?.percent ?: 0.0) / 100.0, if (r != null) nivelDe(r.percent, 70.0, 90.0) else Nivel.OK, Modifier.weight(1f), alTocar = { alProgramas("ram") },
             )
 
             val red = m?.red
@@ -233,7 +244,7 @@ private fun Indicadores(m: Metricas?) {
                 "INTERNET", Iconos.Descarga,
                 if (red != null) "↓ ${fmtVel(red.baja.toDouble())}" else "n/d",
                 if (red != null) "↑ ${fmtVel(red.sube.toDouble())}" else "",
-                (red?.baja ?: 0L) / 12_500_000.0, Nivel.OK, Modifier.weight(1f),
+                (red?.baja ?: 0L) / 12_500_000.0, Nivel.OK, Modifier.weight(1f), alTocar = alRed,
             )
         }
     }
@@ -292,7 +303,7 @@ private fun SeccionInternet(red: RedInternet?, abierta: String?, uso: UsoAntena?
 }
 
 @Composable
-private fun SeccionDiscos(m: Metricas?) {
+private fun SeccionDiscos(m: Metricas?, alTocar: () -> Unit = {}) {
     val discos = m?.discos.orEmpty()
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.Bottom) {
@@ -302,19 +313,19 @@ private fun SeccionDiscos(m: Metricas?) {
         if (discos.isEmpty()) {
 
             val d = m?.disk
-            if (d != null) TarjetaDisco(DiscoEstado(rol = "Disco del sistema", espacio = d))
-            m?.movies?.let { TarjetaDisco(DiscoEstado(rol = "Disco de películas", espacio = it)) }
+            if (d != null) TarjetaDisco(DiscoEstado(rol = "Disco del sistema", espacio = d), alTocar)
+            m?.movies?.let { TarjetaDisco(DiscoEstado(rol = "Disco de películas", espacio = it), alTocar) }
             if (d == null) Text("Cargando…", color = Paleta.Suave, fontSize = 13.sp, modifier = Modifier.padding(4.dp))
         }
-        discos.forEach { TarjetaDisco(it) }
+        discos.forEach { TarjetaDisco(it, alTocar) }
     }
 }
 
 @Composable
-private fun TarjetaDisco(d: DiscoEstado) {
+private fun TarjetaDisco(d: DiscoEstado, alTocar: () -> Unit = {}) {
     val a = d.activo ?: 0.0
     val mueve = (d.lee ?: 0.0) + (d.escribe ?: 0.0) > 0.0
-    Tarjeta(Modifier.fillMaxWidth(), relleno = 14.dp) {
+    Tarjeta(Modifier.fillMaxWidth().clickable(onClickLabel = "Ver almacenamiento", onClick = alTocar), relleno = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Iconos.Disco, contentDescription = null, tint = Paleta.Suave, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(7.dp))
@@ -369,8 +380,9 @@ private fun Indicador(
     nivel: Nivel,
     modifier: Modifier,
     lineasDetalle: Int = 1,
+    alTocar: (() -> Unit)? = null,
 ) {
-    Tarjeta(modifier, relleno = 14.dp) {
+    Tarjeta(if (alTocar != null) modifier.clickable(onClickLabel = "Ver detalle", onClick = alTocar) else modifier, relleno = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icono, contentDescription = null, tint = Paleta.Suave, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(7.dp))

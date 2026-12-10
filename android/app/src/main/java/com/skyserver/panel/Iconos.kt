@@ -43,6 +43,7 @@ object Iconos {
         )
     }
     val Medios by lazy { trazo(CIRCULO, "M10 8.5l6 3.5-6 3.5z") }
+    val Trades by lazy { trazo("M3 17l6-6 4 4 8-8", "M15 7h6v6") }
     val IA by lazy { trazo("M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z", "M19 16v4M17 18h4") }
     val Ajustes by lazy {
         trazo(
