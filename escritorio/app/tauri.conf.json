@@ -12,25 +12,50 @@
     "macOSPrivateApi": false,
     "security": {
       "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost",
-      "capabilities": ["local"]
+      "capabilities": [
+        "local"
+      ]
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["app", "dmg"],
+    "targets": [
+      "app",
+      "dmg"
+    ],
     "category": "Utility",
     "shortDescription": "Acceso al servidor casero svUBU",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/256x256.png", "icons/512x512.png"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/256x256.png",
+      "icons/512x512.png"
+    ],
     "macOS": {
       "minimumSystemVersion": "11.0"
     },
     "fileAssociations": [
       {
-        "ext": ["torrent"],
+        "ext": [
+          "torrent"
+        ],
         "mimeType": "application/x-bittorrent",
         "name": "Archivo torrent",
         "role": "Viewer"
       }
-    ]
+    ],
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE3NUM1ODQ1MEY5RTIwRUQKUldUdElKNFBSVmhjcDh6bHRyQS91aDdjNEZWMEdNWHlPVjhMVmJsazFRRUUvVXNndmM5Z0RBMzgK",
+      "endpoints": [
+        "https://github.com/iskyhigh00/svUBU-app/releases/download/escritorio-actualizacion/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

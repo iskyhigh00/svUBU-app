@@ -25,6 +25,14 @@ avisos nativos, `magnet:` y archivos `.torrent` (menú, arrastrar, abrir con), s
 | `magnet:` / `.torrent` | `Info.plist` + evento `Opened` | `tauri.windows.conf.json` (esquema `magnet`, registrado por el instalador) + argumentos |
 | Instalador | `.dmg` | NSIS `.exe` por usuario (necesita WebView2, que Windows 10/11 ya trae) |
 
+## Actualizaciones
+- El panel web se carga en vivo desde el servidor: se actualiza solo cuando actualizas el servidor.
+- La app (pantalla de acceso, Inicio, bandeja…) se actualiza sola: revisa al abrir y cada 6 h un `latest.json` firmado
+  (release `escritorio-actualizacion` de `svUBU-app`), pregunta con un cuadro nativo e instala. También en el menú: «Buscar actualizaciones…».
+- Cada compilación del workflow sube de versión (`0.1.N`). La clave de firma se crea una vez y vive en la caché privada de Actions
+  (`clave-tauri-v1`); si se borra, hay que reinstalar a mano una vez. La clave pública está en `tauri.conf.json` solo para desarrollo:
+  el workflow pone la real con `TAURI_CONFIG`.
+
 ## Desarrollo
 ```
 cd escritorio

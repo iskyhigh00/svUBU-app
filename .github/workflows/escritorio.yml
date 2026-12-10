@@ -2,6 +2,8 @@ name: App de escritorio
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"            # una vez por semana: mantiene viva la clave de firma en la caché (Actions borra lo que pasa 7 días sin uso)
   push:
     paths: ["escritorio/**", ".github/workflows/escritorio.yml"]
 
@@ -13,7 +15,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # La clave que firma las actualizaciones se crea una sola vez y vive en la caché privada de Actions (como la del APK).
+  # Si la caché se borra, se crea una nueva y habrá que reinstalar la app a mano una vez.
+  clave:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/cache@v4
+        id: c
+        with:
+          path: clave-tauri
+          key: clave-tauri-v1
+          enableCrossOsArchive: true
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.c.outputs.cache-hit != 'true'
+      - name: Crear la clave (solo la primera vez)
+        if: steps.c.outputs.cache-hit != 'true'
+        run: |
+          cargo install tauri-cli --version "^2" --locked
+          mkdir -p clave-tauri
+          openssl rand -hex 16 > clave-tauri/pw
+          cargo tauri signer generate -w clave-tauri/tauri.key -p "$(cat clave-tauri/pw)" --ci
+
   nucleo:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,7 +55,8 @@ jobs:
         run: cargo clippy -p svubu-nucleo --all-targets -- -D warnings
 
   mac:
-    needs: nucleo
+    if: github.event_name != 'schedule'
+    needs: [nucleo, clave]
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,9 +68,26 @@ jobs:
           workspaces: escritorio
       - name: Instalar tauri-cli
         run: cargo install tauri-cli --version "^2" --locked
+      - name: Restaurar la clave de firma de las actualizaciones
+        uses: actions/cache/restore@v4
+        with:
+          path: clave-tauri
+          key: clave-tauri-v1
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - name: Preparar la firma
+        shell: bash
+        run: |
+          echo "TAURI_SIGNING_PRIVATE_KEY=$(cat clave-tauri/tauri.key)" >> "$GITHUB_ENV"
+          echo "TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$(cat clave-tauri/pw)" >> "$GITHUB_ENV"
+          echo "TAURI_CONFIG={\"plugins\":{\"updater\":{\"pubkey\":\"$(cat clave-tauri/tauri.key.pub)\"}}}" >> "$GITHUB_ENV"
+      # Cada compilación sube de versión (0.1.N): así las apps ya instaladas detectan la nueva.
+      - name: Número de versión
+        shell: bash
+        run: python3 -c "import json;p='escritorio/app/tauri.conf.json';d=json.load(open(p));d['version']='0.1.${{ github.run_number }}';json.dump(d,open(p,'w'),indent=2)"
       - name: Compilar el .dmg
         working-directory: escritorio/app
-        run: cargo tauri build --target universal-apple-darwin --bundles dmg
+        run: cargo tauri build --target universal-apple-darwin --bundles app,dmg
       - uses: actions/upload-artifact@v4
         with:
           name: skyserver-mac-dmg
@@ -55,10 +97,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp escritorio/target/universal-apple-darwin/release/bundle/dmg/*.dmg skyserver.dmg
+          cp escritorio/target/universal-apple-darwin/release/bundle/macos/skyserver.app.tar.gz skyserver-mac.app.tar.gz
+          cp escritorio/target/universal-apple-darwin/release/bundle/macos/skyserver.app.tar.gz.sig skyserver-mac.app.tar.gz.sig
           gh release delete escritorio-mac --cleanup-tag --yes || true
-          gh release create escritorio-mac skyserver.dmg --prerelease --title "skyserver para Mac" --notes "Instalador de la app de escritorio (compilado automáticamente)."
+          gh release create escritorio-mac skyserver.dmg skyserver-mac.app.tar.gz skyserver-mac.app.tar.gz.sig --prerelease --title "skyserver para Mac" --notes "Instalador de la app de escritorio (compilado automáticamente)."
 
   nucleo-windows:
+    if: github.event_name != 'schedule'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -71,7 +116,8 @@ jobs:
         run: cargo test -p svubu-nucleo
 
   windows:
-    needs: nucleo
+    if: github.event_name != 'schedule'
+    needs: [nucleo, clave]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -81,6 +127,23 @@ jobs:
           workspaces: escritorio
       - name: Instalar tauri-cli
         run: cargo install tauri-cli --version "^2" --locked
+      - name: Restaurar la clave de firma de las actualizaciones
+        uses: actions/cache/restore@v4
+        with:
+          path: clave-tauri
+          key: clave-tauri-v1
+          enableCrossOsArchive: true
+          fail-on-cache-miss: true
+      - name: Preparar la firma
+        shell: bash
+        run: |
+          echo "TAURI_SIGNING_PRIVATE_KEY=$(cat clave-tauri/tauri.key)" >> "$GITHUB_ENV"
+          echo "TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$(cat clave-tauri/pw)" >> "$GITHUB_ENV"
+          echo "TAURI_CONFIG={\"plugins\":{\"updater\":{\"pubkey\":\"$(cat clave-tauri/tauri.key.pub)\"}}}" >> "$GITHUB_ENV"
+      # Cada compilación sube de versión (0.1.N): así las apps ya instaladas detectan la nueva.
+      - name: Número de versión
+        shell: bash
+        run: python3 -c "import json;p='escritorio/app/tauri.conf.json';d=json.load(open(p));d['version']='0.1.${{ github.run_number }}';json.dump(d,open(p,'w'),indent=2)"
       - name: Compilar el instalador (NSIS, sin permisos de administrador)
         working-directory: escritorio/app
         run: cargo tauri build --bundles nsis
@@ -94,6 +157,35 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp escritorio/target/release/bundle/nsis/*.exe skyserver-setup.exe
+          cp escritorio/target/release/bundle/nsis/*-setup.exe skyserver-setup.exe
+          cp escritorio/target/release/bundle/nsis/*-setup.exe.sig skyserver-setup.exe.sig
           gh release delete escritorio-windows --cleanup-tag --yes || true
-          gh release create escritorio-windows skyserver-setup.exe --prerelease --title "skyserver para Windows" --notes "Instalador de la app de escritorio (compilado automáticamente)."
+          gh release create escritorio-windows skyserver-setup.exe skyserver-setup.exe.sig --prerelease --title "skyserver para Windows" --notes "Instalador de la app de escritorio (compilado automáticamente)."
+
+  # El manifiesto que leen las apps instaladas para saber si hay una versión nueva.
+  actualizacion:
+    if: github.event_name != 'schedule'
+    needs: [mac, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publicar el manifiesto de actualización
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh release download escritorio-mac -R "$REPO" -p 'skyserver-mac.app.tar.gz.sig'
+          gh release download escritorio-windows -R "$REPO" -p 'skyserver-setup.exe.sig'
+          python3 - <<'PY'
+          import datetime, json, os
+          base = "https://github.com/" + os.environ["REPO"] + "/releases/download/"
+          mac = {"signature": open("skyserver-mac.app.tar.gz.sig").read().strip(), "url": base + "escritorio-mac/skyserver-mac.app.tar.gz"}
+          win = {"signature": open("skyserver-setup.exe.sig").read().strip(), "url": base + "escritorio-windows/skyserver-setup.exe"}
+          json.dump({
+              "version": "0.1.${{ github.run_number }}",
+              "notes": "",
+              "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "platforms": {"darwin-x86_64": mac, "darwin-aarch64": mac, "windows-x86_64": win},
+          }, open("latest.json", "w"), indent=2)
+          PY
+          gh release delete escritorio-actualizacion -R "$REPO" --cleanup-tag --yes || true
+          gh release create escritorio-actualizacion latest.json -R "$REPO" --prerelease --title "Manifiesto de actualización" --notes "Lo leen las apps de escritorio para actualizarse solas."

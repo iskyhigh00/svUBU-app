@@ -374,11 +374,11 @@ pub fn torrent_pegar(app: AppHandle) {
 
 #[derive(Serialize)]
 pub struct InfoApp {
-    pub version: &'static str,
+    pub version: String,
     pub sistema: &'static str,
 }
 
 #[tauri::command]
-pub fn info_app() -> InfoApp {
-    InfoApp { version: env!("CARGO_PKG_VERSION"), sistema: std::env::consts::OS }
+pub fn info_app(app: AppHandle) -> InfoApp {
+    InfoApp { version: app.package_info().version.to_string(), sistema: std::env::consts::OS }
 }

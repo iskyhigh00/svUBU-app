@@ -26,6 +26,7 @@ pub fn crear(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     {
         archivo = archivo
             .separator()
+            .item(&MenuItemBuilder::with_id("actualizaciones", "Buscar actualizaciones…").build(app)?)
             .item(&MenuItemBuilder::with_id("salir-sesion", "Cerrar sesión").build(app)?)
             .item(&MenuItemBuilder::with_id("salir", "Salir").accelerator("CmdOrCtrl+Q").build(app)?);
     }
@@ -48,6 +49,7 @@ pub fn crear(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         let app_menu = SubmenuBuilder::new(app, "skyserver")
             .item(&tauri::menu::PredefinedMenuItem::about(app, Some("Acerca de skyserver"), None)?)
             .separator()
+            .item(&MenuItemBuilder::with_id("actualizaciones", "Buscar actualizaciones…").build(app)?)
             .item(&MenuItemBuilder::with_id("salir-sesion", "Cerrar sesión").build(app)?)
             .separator()
             .services()
@@ -69,6 +71,10 @@ pub fn crear(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
 pub fn atender(app: &AppHandle, id: &str) {
     match id {
         "salir" => app.exit(0),
+        "actualizaciones" => {
+            let app = app.clone();
+            tauri::async_runtime::spawn(async move { crate::actualizar::buscar(&app, true).await });
+        }
         "magnet" => torrents::pegar(app),
         "torrent" => torrents::elegir_archivo(app),
         "salir-sesion" | "recargar" | "atras" => {

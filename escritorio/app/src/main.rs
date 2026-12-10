@@ -1,6 +1,7 @@
 // En Windows no abre una ventana de consola.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod actualizar;
 mod bandeja;
 mod estado;
 mod huella;
@@ -31,6 +32,7 @@ fn main() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_clipboard_manager::init())
         .setup(|app| {
             let dir = app.path().app_config_dir()?;
@@ -53,6 +55,7 @@ fn main() {
             bandeja::crear(app.handle())?;
             bandeja::iniciar_sondeo(app.handle().clone());
             bandeja::iniciar_avisos(app.handle().clone());
+            actualizar::iniciar(app.handle().clone());
             // Permiso de notificaciones (el sistema pregunta una sola vez).
             let _ = app.notification().request_permission();
             // Un magnet o .torrent que abrió la app por primera vez (Windows y Linux lo reciben por la línea de comandos).
