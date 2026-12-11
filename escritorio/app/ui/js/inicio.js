@@ -6,8 +6,10 @@ import { estadoDisco, etapaEnProceso, fmtActivo, fmtFalta, fmtMem, fmtUptimeCort
 const GRUPO_DE_TAB = {
   sistema: "Sistema", usb: "Sistema", discos: "Sistema", almacenamiento: "Sistema", servicios: "Sistema", jellyfin: "Sistema", kodi: "Sistema",
   audiolibros: "Sistema", navidrome: "Sistema", ollama: "Sistema", qbittorrent: "Medios", modelos: "IA", chat: "IA", admin: "IA",
-  openwebui: "Ajustes", libre: "Ajustes", wifi: "Ajustes",
+  openwebui: "Ajustes", libre: "Ajustes", wifi: "Ajustes", red: "Ajustes",
 };
+/** Cada dato del Inicio lleva a la pestaña del panel que lo explica. */
+const irA = id => acciones.controlar(GRUPO_DE_TAB[id] || "Sistema", id);
 const ICONOS = { film: "pelicula", download: "descarga", chat: "chat", book: "libro", music: "musica", cpu: "cpu", play: "play" };
 
 const S = {
@@ -28,8 +30,8 @@ function barra(fraccion, nivel) {
   return h("div", { class: "barra" }, h("i", { class: nivel === "ok" ? "" : nivel, style: `width:${(f * 100).toFixed(1)}%` }));
 }
 
-function indicador(titulo, ico, valor, detalle, fraccion, nivel) {
-  return h("div", { class: "tarjeta indicador" },
+function indicador(titulo, ico, valor, detalle, fraccion, nivel, alTocar) {
+  return h("div", { class: "tarjeta indicador" + (alTocar ? " clic" : ""), onclick: alTocar || null },
     h("div", { class: "titulo" }, icono(ico), titulo),
     h("div", { class: "valor", texto: valor }),
     h("div", { class: "detalle", texto: detalle || " " }),
@@ -45,19 +47,26 @@ function titulo(texto, derecha) {
 function pintarResumen() {
   const m = S.metricas;
   partes.resumen.replaceChildren(
-    h("span", { class: "chip" }, icono("globo"), m ? textoIps(m.ips) : "…"),
-    h("span", { class: "chip" }, icono("reloj"), "Encendido " + (m && m.uptime != null ? fmtUptimeCorto(m.uptime) : "…"))
+    h("span", { class: "chip clic", onclick: () => irA("red") }, icono("globo"), m ? textoIps(m.ips) : "…"),
+    h("span", { class: "chip clic", onclick: () => irA("servidor") }, icono("reloj"), "Encendido " + (m && m.uptime != null ? fmtUptimeCorto(m.uptime) : "…"))
   );
+}
+
+/** Procesador, temperatura y memoria llevan a «Programas», ordenado por lo que explica ese dato. */
+function aProgramas(orden) {
+  S.orden = orden;
+  refrescar(true);
+  partes.procesos.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function pintarIndicadores() {
   const m = S.metricas || {};
   const t = m.temp, c = m.cpu, r = m.ram, red = m.red;
   partes.indicadores.replaceChildren(
-    indicador("Temperatura", "termo", t != null ? redondo(t) + " °C" : "n/d", t != null ? (t >= 80 ? "Muy caliente" : t >= 65 ? "Caliente" : "Normal") : "", (t || 0) / 90, t != null ? nivelDe(t, 65, 80) : "ok"),
-    indicador("Procesador", "cpu", c ? redondo(c.percent) + " %" : "n/d", c ? (c.percent >= 85 ? "Muy ocupado" : c.percent >= 40 ? "Ocupado" : "Tranquilo") : "", c ? c.percent / 100 : 0, c ? nivelDe(c.percent) : "ok"),
-    indicador("Memoria", "memoria", r ? redondo(r.percent) + " %" : "n/d", r ? fmtMem(r.used).replace(" GB", "") + " / " + fmtMem(r.total) : "", r ? r.percent / 100 : 0, r ? nivelDe(r.percent, 70, 90) : "ok"),
-    indicador("Internet", "descarga", red ? "↓ " + fmtVel(red.baja) : "n/d", red ? "↑ " + fmtVel(red.sube) : "", red ? red.baja / 12500000 : 0, "ok")
+    indicador("Temperatura", "termo", t != null ? redondo(t) + " °C" : "n/d", t != null ? (t >= 80 ? "Muy caliente" : t >= 65 ? "Caliente" : "Normal") : "", (t || 0) / 90, t != null ? nivelDe(t, 65, 80) : "ok", () => aProgramas("cpu")),
+    indicador("Procesador", "cpu", c ? redondo(c.percent) + " %" : "n/d", c ? (c.percent >= 85 ? "Muy ocupado" : c.percent >= 40 ? "Ocupado" : "Tranquilo") : "", c ? c.percent / 100 : 0, c ? nivelDe(c.percent) : "ok", () => aProgramas("cpu")),
+    indicador("Memoria", "memoria", r ? redondo(r.percent) + " %" : "n/d", r ? fmtMem(r.used).replace(" GB", "") + " / " + fmtMem(r.total) : "", r ? r.percent / 100 : 0, r ? nivelDe(r.percent, 70, 90) : "ok", () => aProgramas("ram")),
+    indicador("Internet", "descarga", red ? "↓ " + fmtVel(red.baja) : "n/d", red ? "↑ " + fmtVel(red.sube) : "", red ? red.baja / 12500000 : 0, "ok", () => irA("red"))
   );
 }
 
@@ -91,7 +100,7 @@ function pintarInternet() {
 
 function tarjetaDisco(d) {
   const a = d.activo || 0, mueve = (d.lee || 0) + (d.escribe || 0) > 0, e = d.espacio;
-  const t = h("div", { class: "tarjeta" }, h("div", { class: "fila-datos" },
+  const t = h("div", { class: "tarjeta clic", onclick: () => irA("almacenamiento") }, h("div", { class: "fila-datos" },
     icono("disco"), h("span", { class: "etiqueta crece nombre-largo", texto: d.rol }), d.tipo ? h("span", { class: "pastilla", texto: d.tipo === "HDD" ? "Disco duro" : "SSD" }) : null));
   if (d.activo != null) {
     t.append(h("div", { class: "valor", style: "font-size:23px;font-weight:650", texto: redondo(a) + " %" }),

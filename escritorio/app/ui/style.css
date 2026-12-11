@@ -113,6 +113,8 @@ input { user-select: text; -webkit-user-select: text; }
 .columna { display: flex; flex-direction: column; gap: 18px; max-width: 1100px; margin: 0 auto; }
 .fichas-resumen { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 99px; background: rgba(19, 21, 42, 0.82); border: 1px solid var(--borde); font-size: 13px; }
+.chip.clic { cursor: pointer; }
+.chip.clic:hover { border-color: var(--borde-fuerte); }
 .chip svg { width: 15px; height: 15px; color: var(--suave); }
 .seccion-titulo { display: flex; align-items: flex-end; padding: 0 2px; margin-bottom: 10px; }
 .seccion-titulo h2 { margin: 0; font-size: 16px; font-weight: 650; flex: 1; }

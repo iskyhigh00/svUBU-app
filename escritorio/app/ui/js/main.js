@@ -3,7 +3,7 @@ import { avisoLogin, iniciarLogin, limpiarClave } from "./login.js";
 import { detenerSondeo, iniciarSondeo, montarInicio, recibirMetricas, refrescar, reiniciarInicio } from "./inicio.js";
 import { fmtVelCorta, nivelDe, redondo } from "./formatos.js";
 
-const SECCIONES = ["Inicio", "Sistema", "Medios", "IA", "Ajustes"];
+const SECCIONES = ["Inicio", "Sistema", "Medios", "IA", "Trades", "Ajustes"];
 const E = { seccion: "Inicio", servicio: null, sesion: false, metricas: null };
 
 // ------------------------------------------------------------ dónde van las vistas web

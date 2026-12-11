@@ -5,12 +5,13 @@ use crate::{paneles, torrents};
 use tauri::menu::{Menu, MenuItemBuilder, SubmenuBuilder};
 use tauri::{AppHandle, Emitter, Manager};
 
-const SECCIONES: [(&str, &str, &str); 5] = [
+const SECCIONES: [(&str, &str, &str); 6] = [
     ("ir-Inicio", "Inicio", "CmdOrCtrl+1"),
     ("ir-Sistema", "Sistema", "CmdOrCtrl+2"),
     ("ir-Medios", "Medios", "CmdOrCtrl+3"),
     ("ir-IA", "IA", "CmdOrCtrl+4"),
-    ("ir-Ajustes", "Ajustes", "CmdOrCtrl+5"),
+    ("ir-Trades", "Trades", "CmdOrCtrl+5"),
+    ("ir-Ajustes", "Ajustes", "CmdOrCtrl+6"),
 ];
 
 pub fn crear(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
