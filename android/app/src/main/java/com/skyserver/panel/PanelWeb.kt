@@ -51,7 +51,21 @@ class PanelWeb(
     private var pendiente: String? = null
 
     val webView: WebView = crearWebView(contexto, selector).also { wv ->
-        val puente = PuenteApp(contexto, base, alAbrir, alActualizar, estadoActualizar, alCaducar)
+        val aprobador = (contexto as? androidx.fragment.app.FragmentActivity)?.let { Aprobador(it) }
+        val alFirmar = { id: String, canon: String, expira: String ->
+            val q = JSONObject.quote(id)
+            if (aprobador == null) ejecutar("window.__aprobFirma && __aprobFirma($q, '', 'La huella no está disponible aquí.');")
+            else aprobador.firmar(id, canon, expira,
+                { firma -> ejecutar("window.__aprobFirma && __aprobFirma($q, ${JSONObject.quote(firma)}, null);") },
+                { m -> ejecutar("window.__aprobFirma && __aprobFirma($q, '', ${JSONObject.quote(m ?: "Cancelado.")});") })
+        }
+        val alEmparejar = { codigo: String ->
+            if (aprobador == null) ejecutar("window.__aprobEmpar && __aprobEmpar(false, 'La huella no está disponible aquí.');")
+            else aprobador.emparejar(codigo,
+                { ejecutar("window.__aprobEmpar && __aprobEmpar(true, null);") },
+                { m -> ejecutar("window.__aprobEmpar && __aprobEmpar(false, ${JSONObject.quote(m ?: "Cancelado.")});") })
+        }
+        val puente = PuenteApp(contexto, base, alAbrir, alActualizar, estadoActualizar, alCaducar, alFirmar, alEmparejar)
         wv.addJavascriptInterface(puente, "AndroidApp")
         wv.webViewClient = object : WebViewClient() {
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {

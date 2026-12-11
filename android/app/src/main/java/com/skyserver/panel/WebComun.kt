@@ -70,6 +70,8 @@ class PuenteApp(
     private val alActualizar: () -> Unit = {},
     private val estadoActualizar: () -> String = { "" },
     private val alCaducar: () -> Unit = {},
+    private val alFirmar: (String, String, String) -> Unit = { _, _, _ -> },
+    private val alEmparejar: (String) -> Unit = {},
 ) {
     private val manejador = Handler(Looper.getMainLooper())
 
@@ -124,6 +126,18 @@ class PuenteApp(
     fun sesionCaducada() {
         if (!permitido()) return
         manejador.post { alCaducar() }
+    }
+
+    @JavascriptInterface
+    fun firmarAprobacion(id: String, canon: String, expira: String) {
+        if (!permitido()) return
+        manejador.post { alFirmar(id, canon, expira) }
+    }
+
+    @JavascriptInterface
+    fun emparejarAprobador(codigo: String) {
+        if (!permitido()) return
+        manejador.post { alEmparejar(codigo) }
     }
 
     @JavascriptInterface
