@@ -67,7 +67,9 @@ fun Principal(vm: AppState) {
             val destino = url.toHttpUrlOrNull()?.host
             val servidor = vm.hostDelServidor()
             val mismoDominio = servidor.any { it.isLetter() } && servidor.count { it == '.' } >= 2 && destino?.endsWith("." + servidor.substringAfter('.')) == true
-            if (destino != null && (destino == servidor || mismoDominio)) {
+            if (titulo.contains("Jellyfin", ignoreCase = true)) {
+                abrirEnNavegador(contexto, url)
+            } else if (destino != null && (destino == servidor || mismoDominio)) {
                 servicio = titulo to url
             } else {
 
@@ -127,7 +129,8 @@ fun Principal(vm: AppState) {
                     vm = vm,
                     alAbrirServicio = { s ->
                         val ruta = if (s.ruta.isBlank()) "" else s.ruta
-                        servicio = s.nombre to s.url.ifBlank { "http://${vm.hostDelServidor()}:${s.puerto}$ruta" }
+                        val direccion = s.url.ifBlank { "http://${vm.hostDelServidor()}:${s.puerto}$ruta" }
+                        if (s.nombre.contains("Jellyfin", ignoreCase = true)) abrirEnNavegador(contexto, direccion) else servicio = s.nombre to direccion
                     },
                     alVerAdminCompleto = {
                         seccion = "IA"
