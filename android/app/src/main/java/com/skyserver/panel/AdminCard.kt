@@ -38,6 +38,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
@@ -105,36 +110,41 @@ fun SeccionAdmin(
     Tarjeta(Modifier.fillMaxWidth(), relleno = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(38.dp).clip(RoundedCornerShape(12.dp)).background(Paleta.Degradado), contentAlignment = Alignment.Center) {
-                Icon(Iconos.IA, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(Iconos.IA, contentDescription = null, tint = Paleta.SobreAcento, modifier = Modifier.size(20.dp))
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f).clickable { alAbrir(); alVerCompleto() }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("skyadmin", color = Paleta.Texto, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Claude", color = Paleta.Texto, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     if (estado.noLeidos > 0 && !abierto) {
                         Spacer(Modifier.width(8.dp))
                         Text("${estado.noLeidos}", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                             modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(Paleta.Alto).padding(horizontal = 7.dp, vertical = 1.dp))
                     }
                 }
-                Text(
-                    when {
-                        pensando -> "Pensando…"
-                        !estado.activo -> "Apagado (IA → Conexiones)"
-                        estado.ia -> "En línea · ✓ listo, sin nada pendiente"
-                        else -> "Sin IA disponible"
-                    },
-                    color = Paleta.Suave, fontSize = 12.sp, maxLines = 2,
-                )
+                Text("Administrador del servidor", color = Paleta.Suave, fontSize = 12.sp, maxLines = 1)
             }
-            Text("Revisar", color = Paleta.Texto, fontSize = 12.sp,
-                modifier = Modifier.clip(RoundedCornerShape(99.dp)).border(1.dp, Paleta.BordeFuerte, RoundedCornerShape(99.dp))
-                    .clickable(enabled = !pensando) { abierto = true; alRevisar() }.padding(horizontal = 12.dp, vertical = 7.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Limpiar", color = Paleta.Suave, fontSize = 12.sp,
-                modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable(enabled = !pensando && items.isNotEmpty()) { alLimpiar() }.padding(horizontal = 8.dp, vertical = 7.dp))
-            Text(if (abierto) "⌃" else "⌄", color = Paleta.Texto, fontSize = 16.sp,
-                modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable { abierto = !abierto; if (abierto) alAbrir() }.padding(horizontal = 10.dp, vertical = 4.dp))
+            Pulsable(Modifier.clip(RoundedCornerShape(99.dp)), descripcion = if (abierto) "Contraer la conversación" else "Expandir la conversación", onClick = { abierto = !abierto; if (abierto) alAbrir() }) {
+                Text(if (abierto) "⌃" else "⌄", color = Paleta.Texto, fontSize = 16.sp, modifier = Modifier.clearAndSetSemantics { }.padding(horizontal = 6.dp))
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+            Text(
+                when {
+                    pensando -> "Pensando…"
+                    !estado.activo -> "Apagado (IA → Conexiones)"
+                    estado.ia -> "En línea · ✓ listo, sin nada pendiente"
+                    else -> "Sin IA disponible"
+                },
+                color = Paleta.Suave, fontSize = 12.sp, maxLines = 2, modifier = Modifier.weight(1f),
+            )
+            Pulsable(Modifier.clip(RoundedCornerShape(99.dp)), enabled = !pensando, onClick = { abierto = true; alRevisar() }) {
+                Text("Revisar", color = Paleta.Texto, fontSize = 13.sp,
+                    modifier = Modifier.border(1.dp, Paleta.BordeFuerte, RoundedCornerShape(99.dp)).padding(horizontal = 12.dp, vertical = 7.dp))
+            }
+            Pulsable(Modifier.clip(RoundedCornerShape(99.dp)), enabled = !pensando && items.isNotEmpty(), onClick = { alLimpiar() }) {
+                Text("Limpiar", color = Paleta.Suave, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 8.dp))
+            }
         }
         if (estado.ia && estado.activo) {
             Text("Motor: " + estado.ultimoMotor.ifBlank { if (estado.modelo == "gratis") "rotando entre IA gratis" else estado.modelo.ifBlank { "IA" } } + if (estado.modelo == "gratis") " · rotación gratis" else "",
@@ -143,7 +153,7 @@ fun SeccionAdmin(
         Spacer(Modifier.height(10.dp))
         Column(Modifier.fillMaxWidth().heightIn(max = if (abierto) 340.dp else 220.dp).testTag("admin-chat").nestedScroll(noEmpujar).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (items.isEmpty()) {
-                Burbuja(false, "Hola, soy **skyadmin**. Miro el servidor por ti: discos, descargas, servicios, la IA… Pregúntame lo que quieras o dime «revisa todo».", "")
+                Burbuja(false, "Hola, soy **Claude**, tu administrador. Miro el servidor por ti: discos, descargas, servicios, la IA… Pregúntame lo que quieras o dime «revisa todo».", "")
             }
             visibles.forEach { x -> Burbuja(x.rol == "yo", x.texto, listOf(if (x.ts > 0) hora(x.ts) else "", if (x.tipo == "aviso") "⚠ aviso" else if (x.tipo == "resumen") "☀ resumen" else "", x.modelo).filter { it.isNotBlank() }.joinToString(" · "), x.propuesta, pensando, alDecidir) }
             if (pensando) Burbuja(false, "Mirando el estado del servidor y pensando…", "")
@@ -152,8 +162,9 @@ fun SeccionAdmin(
             Spacer(Modifier.height(8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                 sugerencias.take(3).forEach { s ->
-                    Text(s, color = Paleta.Texto, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp)).border(1.dp, Paleta.BordeFuerte, RoundedCornerShape(14.dp)).clickable { enviar(s) }.padding(horizontal = 12.dp, vertical = 9.dp))
+                    Pulsable(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).border(1.dp, Paleta.BordeFuerte, RoundedCornerShape(14.dp)), onClick = { enviar(s) }) {
+                        Text(s, color = Paleta.Texto, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp))
+                    }
                 }
             }
         }
@@ -162,7 +173,7 @@ fun SeccionAdmin(
             OutlinedTextField(
                 value = texto,
                 onValueChange = { texto = it.take(800) },
-                placeholder = { Text("Pregúntale al admin…", color = Paleta.Suave, fontSize = 13.sp) },
+                placeholder = { Text("Pregúntale a Claude", color = Paleta.Suave, fontSize = 13.sp) },
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -174,8 +185,9 @@ fun SeccionAdmin(
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(8.dp))
-            Text("Enviar", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Paleta.Degradado).clickable(enabled = !pensando) { enviar(texto) }.padding(horizontal = 16.dp, vertical = 14.dp))
+            Pulsable(Modifier.clip(RoundedCornerShape(12.dp)).background(Paleta.Degradado), enabled = !pensando, onClick = { enviar(texto) }) {
+                Text("Enviar", color = Paleta.SobreAcento, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp))
+            }
         }
     }
 }
@@ -184,7 +196,7 @@ fun SeccionAdmin(
 private fun Burbuja(mio: Boolean, texto: String, meta: String, propuesta: AdminPropuesta? = null, ocupado: Boolean = false, alDecidir: (String, String) -> Unit = { _, _ -> }) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (mio) Arrangement.End else Arrangement.Start) {
         Column(
-            Modifier.clip(RoundedCornerShape(14.dp)).background(if (mio) Color(0x338B7CFF) else Color(0x14FFFFFF)).padding(horizontal = 12.dp, vertical = 9.dp).weight(1f, fill = false),
+            Modifier.clip(RoundedCornerShape(14.dp)).background(if (mio) Color(0x33E8955F) else Color(0x14FFFFFF)).padding(horizontal = 12.dp, vertical = 9.dp).weight(1f, fill = false),
         ) {
             Text(conFormato(texto), color = Paleta.Texto, fontSize = 13.5.sp, lineHeight = 19.sp)
             if (propuesta != null) Propuesta(propuesta, ocupado, alDecidir)
@@ -201,10 +213,10 @@ private fun Propuesta(p: AdminPropuesta, ocupado: Boolean, alDecidir: (String, S
         Spacer(Modifier.height(8.dp))
         if (p.estado == "pendiente") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(if (p.peligro) "Borrar definitivamente" else "Confirmar", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(if (p.peligro) androidx.compose.ui.graphics.SolidColor(Paleta.Alto) else Paleta.Degradado).clickable(enabled = !ocupado) { alDecidir(p.id, "confirmar") }.padding(horizontal = 16.dp, vertical = 9.dp))
+                Text(if (p.peligro) "Borrar definitivamente" else "Confirmar", color = if (p.peligro) Color.White else Paleta.SobreAcento, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).background(if (p.peligro) androidx.compose.ui.graphics.SolidColor(Paleta.Alto) else Paleta.Degradado).heightIn(min = 48.dp).clickable(enabled = !ocupado, role = Role.Button) { alDecidir(p.id, "confirmar") }.padding(horizontal = 16.dp, vertical = 14.dp))
                 Text("Cancelar", color = Paleta.Texto, fontSize = 13.sp,
-                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).border(1.dp, Paleta.BordeFuerte, RoundedCornerShape(99.dp)).clickable(enabled = !ocupado) { alDecidir(p.id, "cancelar") }.padding(horizontal = 16.dp, vertical = 9.dp))
+                    modifier = Modifier.clip(RoundedCornerShape(99.dp)).border(1.dp, Paleta.BordeFuerte, RoundedCornerShape(99.dp)).heightIn(min = 48.dp).clickable(enabled = !ocupado, role = Role.Button) { alDecidir(p.id, "cancelar") }.padding(horizontal = 16.dp, vertical = 14.dp))
             }
             Text("No se hace nada hasta que confirmes.", color = Paleta.Tenue, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp))
         } else {
@@ -212,4 +224,13 @@ private fun Propuesta(p: AdminPropuesta, ocupado: Boolean, alDecidir: (String, S
             Text(e + if (p.resultado.isNotBlank()) " · ${p.resultado}" else "", color = Paleta.Suave, fontSize = 12.sp)
         }
     }
+}
+
+@Composable
+private fun Pulsable(modifier: Modifier, enabled: Boolean = true, descripcion: String? = null, onClick: () -> Unit, contenido: @Composable () -> Unit) {
+    Box(
+        modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { if (descripcion != null) contentDescription = descripcion },
+        contentAlignment = Alignment.Center,
+    ) { contenido() }
 }

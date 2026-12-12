@@ -186,7 +186,7 @@ fun MarcoPrincipal(
             )
         }
         Box(Modifier.weight(1f).fillMaxWidth()) { contenido() }
-        if (!tecladoVisible) NavigationBar(containerColor = Color(0xF7090A14), tonalElevation = 0.dp) {
+        if (!tecladoVisible) NavigationBar(containerColor = Color(0xF70D0A09), tonalElevation = 0.dp) {
             SECCIONES.forEach { (nombre, icono) ->
                 NavigationBarItem(
                     selected = seccion == nombre,
@@ -198,7 +198,7 @@ fun MarcoPrincipal(
                         selectedTextColor = Color.White,
                         unselectedIconColor = Paleta.Suave,
                         unselectedTextColor = Paleta.Suave,
-                        indicatorColor = Color(0x2E8B7CFF),
+                        indicatorColor = Color(0x2EE8955F),
                     ),
                 )
             }

@@ -31,19 +31,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 object Paleta {
-    val Fondo = Color(0xFF07080F)
-    val Tarjeta = Color(0xFF13152A)
+    val Fondo = Color(0xFF0D0A09)
+    val Tarjeta = Color(0xFF261E1A)
     val Borde = Color(0x1FFFFFFF)
     val BordeFuerte = Color(0x2EFFFFFF)
-    val Texto = Color(0xFFEEF0F8)
-    val Suave = Color(0xFF8D93A8)
-    val Tenue = Color(0xFF7A8098)
+    val Texto = Color(0xFFF2ECE6)
+    val Suave = Color(0xFFA39A92)
+    val Tenue = Color(0xFF8A8179)
     val Ok = Color(0xFF34D399)
     val Aviso = Color(0xFFFBBF24)
     val Alto = Color(0xFFFB7185)
-    val Acento = Color(0xFF8B7CFF)
-    val Celeste = Color(0xFF38BDF8)
-    val Degradado: Brush = Brush.horizontalGradient(listOf(Color(0xFF8B7CFF), Color(0xFF4F8BFF), Color(0xFF38BDF8)))
+    val Acento = Color(0xFFE8955F)
+    val Celeste = Color(0xFFF0B08A)
+
+    val SobreAcento = Color(0xFF2A1608)
+    val Degradado: Brush = Brush.horizontalGradient(listOf(Color(0xFFE8955F), Color(0xFFD97B45)))
 }
 
 @Composable
@@ -54,7 +56,7 @@ fun Tema(contenido: @Composable () -> Unit) {
             secondary = Paleta.Celeste,
             background = Paleta.Fondo,
             surface = Paleta.Tarjeta,
-            onPrimary = Color.White,
+            onPrimary = Paleta.SobreAcento,
             onBackground = Paleta.Texto,
             onSurface = Paleta.Texto,
         ),
@@ -66,14 +68,14 @@ fun Modifier.fondoPanel(): Modifier = drawBehind {
     drawRect(Paleta.Fondo)
     drawRect(
         brush = Brush.radialGradient(
-            colors = listOf(Color(0x425B4BFF), Color.Transparent),
+            colors = listOf(Color(0x33C2663A), Color.Transparent),
             center = Offset(0f, 0f),
             radius = size.width * 0.95f,
         ),
     )
     drawRect(
         brush = Brush.radialGradient(
-            colors = listOf(Color(0x2B0EA5E9), Color.Transparent),
+            colors = listOf(Color(0x1AC2663A), Color.Transparent),
             center = Offset(size.width, size.height * 0.14f),
             radius = size.width * 0.8f,
         ),
@@ -148,6 +150,6 @@ fun BotonPrimario(texto: String, modifier: Modifier = Modifier, habilitado: Bool
             .clickable(enabled = habilitado, onClick = alPulsar),
         contentAlignment = Alignment.Center,
     ) {
-        Text(texto, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+        Text(texto, color = Paleta.SobreAcento, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
     }
 }

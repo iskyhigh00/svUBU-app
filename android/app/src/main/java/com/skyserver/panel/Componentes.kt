@@ -93,7 +93,7 @@ fun BarraSuperior(
                     .background(Paleta.Degradado),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Iconos.Sistema, contentDescription = null, tint = Color.White, modifier = Modifier.size(19.dp))
+                Icon(Iconos.Sistema, contentDescription = null, tint = Paleta.SobreAcento, modifier = Modifier.size(19.dp))
             }
             Spacer(Modifier.width(11.dp))
             Column(Modifier.weight(1f)) {

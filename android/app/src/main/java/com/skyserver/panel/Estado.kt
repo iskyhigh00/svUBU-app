@@ -52,6 +52,8 @@ class AppState(app: Application) : AndroidViewModel(app) {
     val admin = MutableStateFlow<AdminEstado?>(null)
     val adminPensando = MutableStateFlow(false)
 
+    val operador = MutableStateFlow<OperadorEstado?>(null)
+
     val red = MutableStateFlow<RedInternet?>(null)
     val antenaAbierta = MutableStateFlow<String?>(null)
     val usoAntena = MutableStateFlow<UsoAntena?>(null)
@@ -371,6 +373,7 @@ class AppState(app: Application) : AndroidViewModel(app) {
                 }
                 if (todo) servicios.value = a.servicios()
                 if (todo && !adminPensando.value) try { admin.value = a.adminEstado() } catch (e: CancellationException) { throw e } catch (e: Exception) {   }
+                if (todo) try { operador.value = a.operadorEstado() } catch (e: CancellationException) { throw e } catch (e: Exception) {   }
                 if (todo) try { descargas.value = a.descargas() } catch (e: CancellationException) { throw e } catch (e: Exception) {   }
             }
             error.value = null

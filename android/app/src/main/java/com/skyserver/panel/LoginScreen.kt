@@ -201,7 +201,7 @@ fun LoginContenido(
                         .background(Paleta.Degradado),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(Iconos.Sistema, contentDescription = null, tint = Color.White, modifier = Modifier.size(26.dp))
+                    Icon(Iconos.Sistema, contentDescription = null, tint = Paleta.SobreAcento, modifier = Modifier.size(26.dp))
                 }
                 Spacer(Modifier.height(14.dp))
                 Text("skyserver", color = Paleta.Texto, fontSize = 24.sp, fontWeight = FontWeight.SemiBold)

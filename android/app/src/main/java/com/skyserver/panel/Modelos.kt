@@ -176,3 +176,22 @@ data class AdminEstado(
     val mensajes: List<AdminTurno> = emptyList(),
     val chat: List<AdminTurno> = emptyList(),
 )
+
+@Serializable
+data class Incidente(
+    val ts: Long = 0,
+    val objetivo: String = "",
+    val problema: String = "",
+    val acciones: List<String> = emptyList(),
+    val resuelto: Long? = null,
+)
+
+@Serializable
+data class InformeOperador(val ts: Long = 0, val texto: String = "")
+
+@Serializable
+data class OperadorEstado(
+    val abiertos: Int = 0,
+    val ultimos: List<Incidente> = emptyList(),
+    val informe: InformeOperador? = null,
+)

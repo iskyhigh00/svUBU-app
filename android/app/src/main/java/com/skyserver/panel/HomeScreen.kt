@@ -33,6 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -65,6 +67,7 @@ fun HomeScreen(
     val descargas by vm.descargas.collectAsState()
     val admin by vm.admin.collectAsState()
     val adminPensando by vm.adminPensando.collectAsState()
+    val operador by vm.operador.collectAsState()
     val red by vm.red.collectAsState()
     val antenaAbierta by vm.antenaAbierta.collectAsState()
     val usoAntena by vm.usoAntena.collectAsState()
@@ -76,6 +79,7 @@ fun HomeScreen(
         usoError = usoError,
         alAlternarAntena = { vm.alternarAntena(it) },
         admin = admin,
+        operador = operador,
         adminPensando = adminPensando,
         alPreguntarAdmin = { vm.adminPreguntar(it) },
         alRevisarAdmin = { vm.adminRevisar() },
@@ -126,6 +130,7 @@ fun HomeContenido(
     alVerDescargas: () -> Unit = {},
     alAccionTorrent: (String, String) -> Unit = { _, _ -> },
     admin: AdminEstado? = null,
+    operador: OperadorEstado? = null,
     adminPensando: Boolean = false,
     alPreguntarAdmin: (String) -> Unit = {},
     alRevisarAdmin: () -> Unit = {},
@@ -157,6 +162,7 @@ fun HomeContenido(
         if (versionNueva != null) AvisoVersion(versionNueva, actualizando, alActualizar)
         Resumen(m, alIrA)
         SeccionAdmin(admin, adminPensando, alPreguntarAdmin, alRevisarAdmin, alAbrirAdmin, alDecidirAdmin, alLimpiarAdmin, alVerAdminCompleto)
+        if (operador != null) SeccionOperador(operador)
         Indicadores(m, aProgramas, { alIrA("red") })
         SeccionInternet(red ?: m?.red, antenaAbierta, usoAntena, usoError, alAlternarAntena)
         SeccionDiscos(m) { alIrA("almacenamiento") }
@@ -382,15 +388,16 @@ private fun Indicador(
     lineasDetalle: Int = 1,
     alTocar: (() -> Unit)? = null,
 ) {
-    Tarjeta(if (alTocar != null) modifier.clickable(onClickLabel = "Ver detalle", onClick = alTocar) else modifier, relleno = 14.dp) {
+    Tarjeta((if (alTocar != null) modifier.clickable(onClickLabel = "Ver detalle", onClick = alTocar) else modifier)
+        .semantics(mergeDescendants = true) { contentDescription = "$titulo: $valor" + (if (detalle.isNotBlank()) ", $detalle" else "") + (if (nivel == Nivel.AVISO) ", aviso" else if (nivel == Nivel.ALTO) ", crítico" else "") }, relleno = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icono, contentDescription = null, tint = Paleta.Suave, modifier = Modifier.size(14.dp))
             Spacer(Modifier.width(7.dp))
             Text(titulo, color = Paleta.Suave, fontSize = 10.5.sp, letterSpacing = 1.sp, maxLines = 1)
         }
         Spacer(Modifier.height(2.dp))
-        Text(valor, color = Paleta.Texto, fontSize = 23.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-        Text(detalle.ifBlank { " " }, color = Paleta.Suave, fontSize = 12.sp, maxLines = lineasDetalle, overflow = TextOverflow.Ellipsis)
+        Text(valor, color = if (nivel == Nivel.OK) Paleta.Texto else nivel.color(), fontSize = 28.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(detalle.ifBlank { " " }, color = if (nivel == Nivel.OK) Paleta.Suave else nivel.color(), fontSize = 12.sp, maxLines = lineasDetalle, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(8.dp))
         BarraFina(fraccion.toFloat(), nivel)
     }
@@ -426,8 +433,10 @@ private fun SeccionDescargas(d: Descargas, alVer: () -> Unit, alAccion: (String,
                         Text(
                             if (pausado) "Reanudar" else "Pausar",
                             color = Paleta.Celeste, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.clip(RoundedCornerShape(99.dp)).clickable { alAccion(t.hash, if (pausado) "reanudar" else "pausar") }
-                                .padding(horizontal = 10.dp, vertical = 6.dp),
+                            modifier = Modifier.clip(RoundedCornerShape(99.dp))
+                                .clickable(role = androidx.compose.ui.semantics.Role.Button) { alAccion(t.hash, if (pausado) "reanudar" else "pausar") }
+                                .minimumInteractiveComponentSize()
+                                .padding(horizontal = 10.dp),
                         )
                     }
                 }
@@ -506,10 +515,10 @@ private fun FilaServicio(s: ServicioEstado, alAbrir: (ServicioEstado) -> Unit, a
                     Modifier
                         .size(36.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0x298B7CFF)),
+                        .background(Color(0x29E8955F)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(iconoDeServicio(s.icono), contentDescription = null, tint = Color(0xFFC4B5FD), modifier = Modifier.size(20.dp))
+                    Icon(iconoDeServicio(s.icono), contentDescription = null, tint = Color(0xFFF5C9AD), modifier = Modifier.size(20.dp))
                 }
                 Box(
                     Modifier
@@ -653,13 +662,52 @@ private fun Segmento(actual: String, alCambiar: (String) -> Unit) {
         listOf("Procesador" to "cpu", "Memoria" to "ram").forEach { (texto, clave) ->
             Box(
                 Modifier
-                    .background(if (actual == clave) Color(0x4D6366F1) else Color.Transparent)
+                    .background(if (actual == clave) Color(0x4DD97B45) else Color.Transparent)
                     .heightIn(min = 44.dp)
                     .clickable { alCambiar(clave) }
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(texto, color = if (actual == clave) Color.White else Paleta.Suave, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+private fun horaIncidente(ts: Long) = java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault()).format(java.util.Date(ts * 1000))
+
+@Composable
+private fun SeccionOperador(o: OperadorEstado) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.Bottom) {
+            Text("Operador", color = Paleta.Texto, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(
+                if (o.abiertos == 0) "Todo en orden" else "${o.abiertos} sin resolver",
+                color = if (o.abiertos == 0) Paleta.Ok else Paleta.Alto, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+            )
+        }
+        Tarjeta(Modifier.fillMaxWidth(), relleno = 14.dp) {
+            val informe = o.informe
+            if (informe != null) {
+                Text("Informe · ${horaIncidente(informe.ts)}", color = Paleta.Suave, fontSize = 12.sp)
+                Spacer(Modifier.height(4.dp))
+                Text(informe.texto, color = Paleta.Texto, fontSize = 13.sp)
+            }
+            if (o.ultimos.isEmpty()) {
+                if (informe != null) Spacer(Modifier.height(8.dp))
+                Text("Sin incidentes registrados.", color = Paleta.Suave, fontSize = 13.sp)
+            }
+            o.ultimos.take(4).forEach { i ->
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(i.objetivo, color = Paleta.Texto, fontSize = 14.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+                    Text(
+                        if (i.resuelto != null) "resuelto" else "abierto",
+                        color = if (i.resuelto != null) Paleta.Ok else Paleta.Alto, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Text("${horaIncidente(i.ts)} · ${i.problema}", color = Paleta.Suave, fontSize = 12.sp)
+                if (i.acciones.isNotEmpty()) Text(i.acciones.joinToString("; "), color = Paleta.Tenue, fontSize = 12.sp)
             }
         }
     }

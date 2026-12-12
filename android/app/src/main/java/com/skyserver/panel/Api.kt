@@ -161,6 +161,10 @@ class Api(val base: String) {
         json.decodeFromString<DetalleGrupo>(ejecutar(Request.Builder().url("$base/api/procesos/detalle?nombre=$n").build()))
     }
 
+    suspend fun operadorEstado(): OperadorEstado = withContext(Dispatchers.IO) {
+        json.decodeFromString<OperadorEstado>(ejecutar(Request.Builder().url("$base/api/operador").build()))
+    }
+
     suspend fun adminEstado(): AdminEstado = withContext(Dispatchers.IO) {
         json.decodeFromString<AdminEstado>(ejecutar(Request.Builder().url("$base/api/admin/estado").build()))
     }
