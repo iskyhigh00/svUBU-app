@@ -150,6 +150,11 @@ fun SeccionAdmin(
             Text("Motor: " + estado.ultimoMotor.ifBlank { if (estado.modelo == "gratis") "rotando entre IA gratis" else estado.modelo.ifBlank { "IA" } } + if (estado.modelo == "gratis") " · rotación gratis" else "",
                 color = Paleta.Tenue, fontSize = 11.5.sp, modifier = Modifier.padding(top = 6.dp))
         }
+        estado.cupo?.let { c ->
+            val color = if (c.siete >= 90 || c.cinco >= 90) Paleta.Alto else if (c.siete >= 75 || c.cinco >= 75) Paleta.Aviso else Paleta.Tenue
+            Text("Cupo de Claude · 5 h: ${c.cinco.toInt()} % · 7 días: ${c.siete.toInt()} %" + if (c.pausado) " · no actúa solo" else "",
+                color = color, fontSize = 11.5.sp, modifier = Modifier.padding(top = 2.dp))
+        }
         Spacer(Modifier.height(10.dp))
         Column(Modifier.fillMaxWidth().heightIn(max = if (abierto) 340.dp else 220.dp).testTag("admin-chat").nestedScroll(noEmpujar).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (items.isEmpty()) {

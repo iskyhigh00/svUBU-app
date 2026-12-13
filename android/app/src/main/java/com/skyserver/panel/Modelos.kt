@@ -167,7 +167,16 @@ data class AdminTurno(
 )
 
 @Serializable
+data class AdminCupo(
+    val cinco: Double = 0.0,
+    val siete: Double = 0.0,
+    val pausado: Boolean = false,
+    val reinicia: Double = 0.0,
+)
+
+@Serializable
 data class AdminEstado(
+    val cupo: AdminCupo? = null,
     val activo: Boolean = true,
     val ia: Boolean = false,
     val modelo: String = "",
